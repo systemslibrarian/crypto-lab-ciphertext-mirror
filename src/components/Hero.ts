@@ -11,7 +11,7 @@ export function renderHero(): HTMLElement {
     <div class="cl-hero-main">
       <h1 class="cl-hero-title">Ciphertext Mirror</h1>
       <p class="cl-hero-sub">ML-KEM side channels · FIPS 203 · FO transform</p>
-      <p class="cl-hero-desc">Run three published attacks and defenses against ML-KEM decapsulation's Fujisaki–Okamoto re-encryption "mirror," tuning masking order, oracle noise, and blinding to watch each result behave.</p>
+      <p class="cl-hero-desc">Explore three paper-inspired teaching models of the re-encryption check in ML-KEM decapsulation. The browser simulates the observations. Known-answer vectors check the deterministic internal operations separately.</p>
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>

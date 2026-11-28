@@ -191,7 +191,7 @@ export function renderDecapPrimer(): HTMLElement {
   const foot = document.createElement('p')
   foot.className = 'decap-primer-foot'
   foot.innerHTML =
-    'Want the full, honest decapsulation implementation (key generation, encapsulation, and this exact mirror) end to end? See the sibling demo <a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">kyber-vault</a>. This lab reuses the same NIST-KAT-validated FIPS 203 core.'
+    'Want the full, honest decapsulation implementation (key generation, encapsulation, and this exact mirror) end to end? See the sibling demo <a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">kyber-vault</a>. This lab checks its deterministic internal ML-KEM operations against known-answer vectors.'
   body.append(foot)
 
   details.append(body)

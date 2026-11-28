@@ -4,7 +4,7 @@ const GLOSSARY: GlossaryEntry[] = [
   {
     term: 'ML-KEM (Kyber)',
     definition:
-      'The NIST post-quantum key-encapsulation standard (FIPS 203). Two parties agree on a shared secret that a quantum computer cannot recover from the public traffic.',
+      'The NIST post-quantum key-encapsulation standard (FIPS 203). It lets two parties establish a shared secret and is designed to resist known classical and quantum attacks.',
   },
   {
     term: 'Encapsulation / Decapsulation',
@@ -71,10 +71,10 @@ export function renderConceptPrimer(): HTMLElement {
   body.className = 'concept-primer-body'
   body.innerHTML = `
     <h3>The big picture</h3>
-    <p>ML-KEM is the post-quantum standard two computers use to agree on a shared secret. The math is believed safe even against quantum computers. But a <em>physical device</em> running that math can still leak the secret through the way it computes — a <strong>side channel</strong>. These three replays each take a published research result and let you watch the attack or defense behave as you change its conditions.</p>
+    <p>ML-KEM is the post-quantum standard two computers use to agree on a shared secret. The math is believed safe even against quantum computers. But a <em>physical device</em> running that math can still leak the secret through the way it computes — a <strong>side channel</strong>. These three teaching models generate their own observations. Measurements from the papers came from different experimental settings.</p>
 
     <h3>The "mirror" at the center</h3>
-    <p>To stay secure against malformed ciphertexts, ML-KEM decryption uses the <strong>FO transform</strong>: after decrypting, it <em>re-encrypts</em> and compares the result to what it received — a mirror held up to the ciphertext. If they don't match, it rejects. That comparison is essential, but it touches the secret, so <em>how</em> it is computed can leak. That mirror is the thread connecting all three papers.</p>
+    <p>To stay secure against malformed ciphertexts, ML-KEM decryption uses the <strong>FO transform</strong>: after decrypting, it <em>re-encrypts</em> and compares the result to what it received — a mirror held up to the ciphertext. For a correctly sized ciphertext that fails the comparison, decapsulation returns a fallback secret without a separate failure flag. That comparison is essential, but it touches the secret, so <em>how</em> it is computed can leak. That mirror is the thread connecting all three papers.</p>
 
     <h3>Two attacks, one defense</h3>
     <ul>
