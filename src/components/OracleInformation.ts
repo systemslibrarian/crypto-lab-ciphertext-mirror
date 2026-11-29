@@ -43,7 +43,7 @@ export function renderOracleInformation(): HTMLElement {
   notes.innerHTML = `<p>The burst example is an extreme correlated model, not a fit to hardware. Each block is either all correct or all wrong. Repetitions add no evidence in that model. These are exact probability calculations, not sampled traces or recovery guarantees. Other correlations can behave differently.</p>
     <p>At 50% accuracy the information is zero. Below 50%, a known systematic inversion can be corrected by relabeling answers; this control uses 50–100%. Individually balanced queries need not be independent. Do not multiply the one-answer ceiling into a guaranteed finite-query recovery rate.</p>
     <h4>Keep the experiment accounts separate</h4>
-    <ul><li><strong>Simulation:</strong> 2,950 oracle queries at 95% accuracy for ML-KEM-768.</li>
+    <ul><li><strong>Paper simulation:</strong> 2,950 oracle queries at 95% accuracy for ML-KEM-768; this is not the browser toy's 180-query budget.</li>
       <li><strong>Physical traces:</strong> about 6,048 measurements for the successful ML-KEM-512 runs; not the simulation's query count. Success allowed Hamming distance up to 4 (73/100 trials).</li>
       <li><strong>Calibration:</strong> excluded from that trace total. Setup and profiling require additional work.</li>
       <li><strong>Elapsed time:</strong> about 25 minutes in the reported setup, nearly half spent calibrating.</li></ul>

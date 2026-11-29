@@ -2,16 +2,17 @@
 
 ## What It Is
 
-This demo is a browser-based educational replay centered on ML-KEM decapsulation behavior, including the K-PKE flow and the FO re-encryption comparison path. The cryptographic core implements the **deterministic internal ML-KEM algorithms in FIPS 203 §6** — Keccak/SHA-3, the matrix generation, the ML-KEM NTT, CBD sampling, compression, and the Fujisaki–Okamoto transform — written in inspectable TypeScript and **validated byte-for-byte against the official NIST known-answer vectors** for ML-KEM-512/768/1024. On top of that core, the three cards run *simulated* side-channel leakage, oracle, and blinding experiments to illustrate how the cited attacks and defenses behave. It is intended for mechanism understanding; the core is written for teaching, not constant-time hardened or CAVP-certified, so it is not for real-world deployment or attack tooling.
+This demo is a browser-based educational replay centered on ML-KEM decapsulation behavior, including the K-PKE flow and the FO re-encryption comparison path. The cryptographic core implements the **deterministic internal ML-KEM algorithms in FIPS 203 §6** — Keccak/SHA-3, the matrix generation, the ML-KEM NTT, CBD sampling, compression, and the Fujisaki–Okamoto transform — written in inspectable TypeScript and **validated byte-for-byte against the official NIST known-answer vectors** for ML-KEM-512/768/1024. On top of that core, the three cards run _simulated_ side-channel leakage, oracle, and blinding experiments to illustrate how the cited attacks and defenses behave. It is intended for mechanism understanding; the core is written for teaching, not constant-time hardened or CAVP-certified, so it is not for real-world deployment or attack tooling.
 
-To make the mechanisms visible rather than merely asserted, the lab opens with a labeled **decapsulation pipeline primer** (ciphertext → decrypt → re-encrypt → compare → accept/reject) that marks exactly where each card attacks or defends, and each attack card now shows the mechanism concretely: the masking card animates **one real trace decomposed** into its XOR share tiles, per-share Hamming-weight + Gaussian-noise leaks, and the product distinguisher, plus an accumulating strip of the real key bits it resolves; the DF-oracle card renders a **toy Tanner graph** running the same sum-product belief-propagation decoder, stepping through how two parity checks repair a wrong per-coefficient guess.
+To make the mechanisms visible rather than merely asserted, the lab opens with a labeled **decapsulation pipeline primer** (ciphertext → decrypt → re-encrypt → compare → accept/reject). Each card then labels the boundary between its synthetic teaching model and the cited paper. Card 1 animates a generic Boolean-share trace with Hamming-weight-plus-noise leakage and a product distinguisher; its fixture bits are not ML-KEM key material or the paper's Δbc target. Card 2 renders a toy Tanner graph over 64 synthetic bits; it is not the paper's balanced non-binary predicate construction. Card 3 compares generic additive masking with an unblinded low-byte leakage model and uses byte equality for one selected fault; it is not the paper's mixed-block NTT or CRT-RNR implementation.
 
 ## Exhibits
 
 1. **Decapsulation pipeline primer** — the normal ML-KEM decapsulation flow all three cards perturb, with each card's attack/defense pinned to its stage; links the sibling kyber-vault demo for the full implementation.
-2. **Card 1 — Masked Comparison Leakage (attack, ePrint 2024/060):** higher-order CPA against the masked FO comparison, with a step-by-step share→leak→combine mechanism strip, per-order trace-cost chart (labeled as scaled teaching estimates), and an accumulating recovered-key strip.
-3. **Card 2 — Imperfect DF-Oracle (attack, ePrint 2026/070):** recovery from a noisy, intermittent decryption-failure oracle, with a toy Tanner-graph belief-propagation visualizer showing parity checks correcting errors, plus the convergence curve and per-coefficient confidence strip.
-4. **Card 3 — NTT + CRT RNR Blinding (defense, ePrint 2025/181):** matched unblinded vs blinded A/B replay with optional fault injection, showing the decorrelating defense the first two cards' leaks motivate.
+2. **Card 1 — generic masking leakage toy (2024/060 context):** step-by-step share→leak→combine mechanism strip and per-order scaled teaching estimates. Hermelink et al. instead target Boolean shares of the ciphertext-difference vector Δbc, classify decryption failure versus success, and use a separate long-term-key recovery stage.
+3. **Card 2 — generic parity-decoder toy (2026/070 context):** noisy direct bit observations and random degree-6 XOR checks over a synthetic 64-bit string. Guo et al. instead use balanced predicates over non-binary ML-KEM coefficients, full rotations, and adaptive linking; their 2,950-query ML-KEM-768 result at 95% oracle accuracy is not transferable to this toy. The toy's answer-availability control is a lab-only extension.
+4. **Card 3 — additive-blinding toy (2025/181 context):** matched low-byte CPA models plus a duplicate-byte check for one selected bit flip. Taha et al. evaluate mixed-block NTT blinding, redundant-modulus CRT consistency, fixed-versus-random TVLA, 1.91×–2.72× end-to-end overhead, and a fault campaign in which 55 effective NTT(u) faults escaped the CRT-RNR check and reached the FO transform.
+5. **FNvR-style regression fixture (2021/104 method):** fixed-plus-minimal-noise and random invalid classes both reject; the seeded test detects an intentionally leaky partial-comparison model but not an atomic reference model. This validates the test fixture, not implementation security.
 
 The browser derives its demonstration inputs from a text seed to make a run repeatable. The public interfaces in FIPS 203 §7 specify random generation for KeyGen and Encaps, input checks, and handling of sensitive intermediates. Matching internal test vectors covers the tested computations. It does not validate the browser as a cryptographic module. [FIPS 203, §§6–7](https://doi.org/10.6028/NIST.FIPS.203).
 
@@ -29,7 +30,7 @@ The browser derives its demonstration inputs from a text seed to make a run repe
 
 **[systemslibrarian.github.io/crypto-lab-ciphertext-mirror](https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/)**
 
-The live demo lets you open three paper-driven card replays and run simulations directly in the browser. You can change controls such as ML-KEM level, seeded run value, noise sigma, oracle error rate, and oracle availability, then observe the resulting charts and mirror-state visuals. The interface models encapsulation/decapsulation behavior and replay metrics for comparison, but it is not a deployment attack tool.
+The live demo lets you open three paper-context teaching models and run simulations directly in the browser. You can change the seeded run value, noise sigma, oracle error rate, and the lab-only answer-availability control, then observe the resulting charts. The interface explains mechanisms and evidence boundaries; it is not a deployment attack tool.
 
 Replay workflow highlights:
 
@@ -38,14 +39,14 @@ Replay workflow highlights:
 - Each output includes a structured interpretation layer and an explicit limitation statement, not only raw traces or status labels.
 - A compact paper-to-demo mapping is included per replay (`Paper claim`, `This demo models`, `This demo omits`).
 - Comparison views are available where applicable: Run A vs Run B in masked comparison and unblinded vs blinded A/B in the blinding replay.
-- Mechanism views make the how visible, not just the outcome: an animated single-trace share→leak→combine strip (masking) and a step-through Tanner-graph belief-propagation decoder (DF-oracle), both computed by the same models the summary charts measure.
+- Mechanism views make the how visible, not just the outcome: an animated synthetic share→leak→combine strip and a step-through generic Tanner-graph belief-propagation decoder, both computed by the same toy models the summary charts measure.
 
 ## What Can Go Wrong
 
 - **Key-generation leakage outside these decapsulation replays:** [Jahandideh, ePrint 2026/2137 (September 22, 2026)](https://eprint.iacr.org/2026/2137) reports single-trace CBD/NTT power leakage on optimized `pqm4` ML-KEM key generation (ARM Cortex-M4), with a reduced estimated lattice-attack cost for ML-KEM-768. None of the three cards models this key-generation measurement or reproduces its recovery estimates; a decapsulation-only view does not cover the whole ML-KEM implementation attack surface.
 - A non-constant-time ML-KEM decapsulation can leak through timing or power side channels; the FO re-encryption comparison and decoder steps are classic leakage points that simulated attacks like these target.
 - A decapsulation that reveals whether re-encryption matched — a plaintext-checking oracle — can be queried to recover the secret key over many chosen ciphertexts; the FO transform's implicit rejection must not leak this distinction.
-- An **incomplete FO comparison** can accept a changed ciphertext tail even without a timing or power leak. [Das, ePrint 2026/1682](https://eprint.iacr.org/2026/1682) (preprint, 15 August 2026) reports partial recovery of the 2048 secret coefficients of ML-KEM-1024 from affected wolfSSL binaries — 98.0% at 400 ciphertexts on the AVX2 backend and 98.5% at 600 on NEON — while its verified reference model recovers all 2048 at about 1300 ciphertexts. Those three figures are quoted from the preprint’s own abstract, which is the part of it we have read: its PDF answers 403 to a plain fetch, so the earlier attributions to a table and to section numbers, the "under QEMU" qualifier, the "idealized measurement noise" description and the claim that the paper argues oracle exposure through a deployed protocol path are all gone. The attack assumes a reused key and a constructed plaintext-checking oracle, and the reported 10^5–10^6 decapsulation queries must target that same key; ciphertext counts are not query counts. The exported keypair is used to score recovery, not as attack input. This page does not show that any deployed protocol exposes the same oracle. The pipeline primer links a separate eight-byte full-vs-truncated comparison illustration in KEM Trap; neither lab reproduces that key recovery or implicates its own FIPS 203 core.
+- An **incomplete FO comparison** can accept a changed ciphertext tail even without a timing or power leak. [Das, ePrint 2026/1682](https://eprint.iacr.org/2026/1682) (preprint, 15 August 2026) reports partial recovery of the 2048 secret coefficients of ML-KEM-1024 from affected wolfSSL binaries: Table 1 reports 98.0% at 400 ciphertexts for native x86-64 AVX2 and 98.5% at 600 for ARM64 NEON under QEMU; the compressed kyber-py reference model recovers all 2048 at about 1300 ciphertexts under idealized ±q/64 measurement noise. Those model counts are optimistic. The attack assumes a reused key and a constructed plaintext-checking oracle, and §6.2 requires all 10^5–10^6 decapsulation queries to target that same key; ciphertext counts are not query counts. The exported keypair scores recovery and is not attack input. The paper argues that long-lived HPKE static recipients and KEMTLS keys may make such queries reachable, less so with frequent rotation, but does not demonstrate a deployed protocol path. The pipeline primer links a separate eight-byte full-vs-truncated comparison illustration in KEM Trap; neither lab reproduces that recovery or implicates correctly implemented ML-KEM.
 - Decoder behavior that depends on secret data (e.g., correction patterns) can give an attacker information; belief-propagation / LDPC-style decoders are sensitive to such leakage.
 - Treating simulated, seeded results as physical-device evidence: the experiments model mechanisms, not measured trace budgets or real break costs.
 - Reusing or mishandling randomness/NTT state outside a hardened implementation can break the security assumptions the FIPS 203 design relies on.
@@ -71,6 +72,7 @@ npm run dev
 No environment variables are required.
 
 ## Related Demos
+
 - [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM / FIPS 203 in normal operation, the primitive this demo probes.
 - [crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/) — the KyberSlash division-timing attack on ML-KEM, a concrete side channel.
 - [crypto-lab-lattice-fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/) — fault injection against ML-KEM/ML-DSA, a sibling lattice-attack demo.
@@ -82,8 +84,9 @@ No environment variables are required.
 - The ML-KEM core is real and NIST-KAT-validated; the **side-channel, oracle, and fault
   experiments layered on top are seeded simulations**, not physical measurements.
 - It does not claim exploit success rates, trace budgets, or break costs on physical devices.
-- Paper-specific math is reproduced at mechanism level (real higher-order CPA, real
-  belief-propagation LDPC decoding, real NTT arithmetic) but not every asymptotic constant.
+- The card models use genuine Boolean-share arithmetic, generic sum-product decoding, and
+  an ML-KEM NTT base-case product, but they do not implement the cited papers' attacks or
+  countermeasure constructions. Their counts and conclusions stay inside each stated toy.
 
 ## Why this demo is trustworthy
 
@@ -107,9 +110,9 @@ No environment variables are required.
 
 ---
 
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+_Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite._
 
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+_"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31_
 
 ## Publishing
 

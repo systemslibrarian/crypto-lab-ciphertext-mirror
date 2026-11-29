@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { runDfOracleSim } from '../../cards/card-imperfect-df-oracle/sim'
-import { applyRnrMask, detectSingleBitFault, removeRnrMask } from '../leakage/blinding'
+import { applyAdditiveMask, detectAnyDifference, removeAdditiveMask } from '../leakage/blinding'
 import { hammingDistanceByte, pearsonCorrelation, simulateLeakageTrace } from '../leakage/model'
 import { levelFromKeyLength } from '../mlkem/fips203'
 import { foCompare } from '../mlkem/fo'
@@ -34,21 +34,21 @@ describe('replay input and rejection controls', () => {
     }
   })
 
-  test('the fault detector distinguishes an unchanged control, bit faults and truncation', () => {
+  test('the generic duplicate check distinguishes unchanged data, bit faults and truncation', () => {
     const original = new Uint8Array([0, 128])
-    expect(detectSingleBitFault(original, original.slice())).toBe(false)
-    expect(detectSingleBitFault(original, new Uint8Array([1, 128]))).toBe(true)
-    expect(detectSingleBitFault(original, new Uint8Array([3, 128]))).toBe(true)
-    expect(detectSingleBitFault(original, new Uint8Array([0]))).toBe(true)
-    expect(detectSingleBitFault(new Uint8Array(), new Uint8Array())).toBe(false)
+    expect(detectAnyDifference(original, original.slice())).toBe(false)
+    expect(detectAnyDifference(original, new Uint8Array([1, 128]))).toBe(true)
+    expect(detectAnyDifference(original, new Uint8Array([3, 128]))).toBe(true)
+    expect(detectAnyDifference(original, new Uint8Array([0]))).toBe(true)
+    expect(detectAnyDifference(new Uint8Array(), new Uint8Array())).toBe(false)
   })
 
-  test('RNR masking restores negative, zero and boundary coefficients exactly', () => {
+  test('the generic additive mask restores negative, zero and boundary coefficients exactly', () => {
     const input = new Int16Array([-1664, -1, 0, 1, 1664])
-    const { masked, mask } = applyRnrMask(input, new Xoshiro256(7n))
-    expect(removeRnrMask(masked, mask)).toEqual(input)
+    const { masked, mask } = applyAdditiveMask(input, new Xoshiro256(7n))
+    expect(removeAdditiveMask(masked, mask)).toEqual(input)
     expect(input).toEqual(new Int16Array([-1664, -1, 0, 1, 1664]))
-    expect(applyRnrMask(new Int16Array(), new Xoshiro256(7n)).masked).toHaveLength(0)
+    expect(applyAdditiveMask(new Int16Array(), new Xoshiro256(7n)).masked).toHaveLength(0)
   })
 
   test('empty and constant observations cannot report correlation evidence', () => {

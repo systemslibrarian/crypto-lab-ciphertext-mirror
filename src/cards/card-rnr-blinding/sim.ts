@@ -1,4 +1,4 @@
-import { applyRnrMask, detectSingleBitFault, removeRnrMask } from '../../lib/leakage/blinding'
+import { applyAdditiveMask, detectAnyDifference, removeAdditiveMask } from '../../lib/leakage/blinding'
 import { hammingWeightByte } from '../../lib/leakage/model'
 import { ML_KEM_Q, nttBaseMultiply } from '../../lib/mlkem/fips203'
 import { seedToBigInt, Xoshiro256 } from '../../lib/prng/xoshiro256'
@@ -6,7 +6,7 @@ import { seedToBigInt, Xoshiro256 } from '../../lib/prng/xoshiro256'
 export type BlindingResult = {
   /** Running |CPA correlation| between leakage and the correct-key hypothesis, unblinded path. */
   unblindedCorrelation: number[]
-  /** Same distinguisher against the RNR-blinded path — collapses toward zero. */
+  /** Same distinguisher against a generic additive-mask toy — collapses toward zero. */
   blindedCorrelation: number[]
   unblindedState: 'OK' | 'TAMPERED'
   blindedState: 'OK' | 'ABORT'
@@ -44,7 +44,7 @@ function correlation(acc: CorrAcc, n: number): number {
 }
 
 /**
- * Matched A/B replay of NTT+CRT RNR blinding (ePrint 2025/181).
+ * Matched A/B generic additive-blinding and duplicate-check toy.
  *
  * Side-channel facet — a correlation power-analysis (CPA) distinguisher, evaluated at
  * the correct-key hypothesis, on the genuine ML-KEM NTT base-case multiply (FIPS 203
@@ -53,12 +53,14 @@ function correlation(acc: CorrAcc, n: number): number {
  * every candidate key; here we track the correct hypothesis to show whether it leaks.)
  *   - Unblinded: the device leaks HW(product). The attacker predicts that same product
  *     under the correct key, so the correlation climbs — the secret leaks.
- *   - Blinded: RNR adds a fresh random field element to the product before it is
+ *   - Blinded: the toy adds a fresh random field element to the product before it is
  *     processed, so the leakage no longer tracks the prediction and the correlation
  *     collapses. The reduction is emergent from the randomization, not a scaling constant.
  *
- * Fault facet — the blinded pipeline re-derives and checks the value; a single injected
- * bit flip is caught (ABORT) while an unblinded pipeline returns a TAMPERED result.
+ * Fault facet — byte-array equality catches the injected bit flip in this fixture.
+ * This is not the paper's redundant-modulus CRT consistency relation and does not model
+ * its mixed-block NTT. The paper observed 55 effective NTT(u) faults that escaped the
+ * CRT-RNR check and continued to the FO transform, so this result is never universal.
  */
 export function runBlindingSim(seedText: string, sigma: number, injectFault: boolean): BlindingResult {
   const prng = new Xoshiro256(seedToBigInt(seedText))
@@ -96,13 +98,13 @@ export function runBlindingSim(seedText: string, sigma: number, injectFault: boo
     }
   }
 
-  // Fault facet: the blinded path's redundant check catches a single-bit fault.
+  // Fault facet: a generic duplicate-byte check catches this selected single-bit fixture.
   const coeffs = new Int16Array(64)
   for (let i = 0; i < coeffs.length; i += 1) {
     coeffs[i] = (prng.nextU32() % ML_KEM_Q) - 1664
   }
-  const { masked, mask } = applyRnrMask(coeffs, prng)
-  const recovered = removeRnrMask(masked, mask)
+  const { masked, mask } = applyAdditiveMask(coeffs, prng)
+  const recovered = removeAdditiveMask(masked, mask)
 
   const recoveredBytes = new Uint8Array(recovered.length)
   for (let i = 0; i < recovered.length; i += 1) {
@@ -112,7 +114,7 @@ export function runBlindingSim(seedText: string, sigma: number, injectFault: boo
   if (injectFault && tampered.length > 0) {
     tampered[0] = (tampered[0] ?? 0) ^ 0x01
   }
-  const faultDetected = detectSingleBitFault(recoveredBytes, tampered)
+  const faultDetected = detectAnyDifference(recoveredBytes, tampered)
 
   return {
     unblindedCorrelation,

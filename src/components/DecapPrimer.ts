@@ -60,20 +60,20 @@ const MARKERS: Marker[] = [
   {
     stageKey: 'compare',
     tone: 'attack',
-    card: 'Card 1 — Masked Comparison',
-    note: 'attacks the mirror comparison: even when it is masked, share leakage can be recombined.',
+    card: 'Card 1 — Masking toy / comparison paper',
+    note: 'shows generic Boolean-share leakage; the paper targets masked shares of Δbc inside the comparison.',
   },
   {
     stageKey: 'branch',
     tone: 'attack',
-    card: 'Card 2 — Imperfect DF-Oracle',
-    note: 'attacks the accept/reject branch: a noisy, intermittent failure signal still leaks the key.',
+    card: 'Card 2 — Parity toy / DF-oracle paper',
+    note: 'shows generic noisy decoding; the paper constructs balanced ML-KEM predicates and adaptive links.',
   },
   {
     stageKey: 'reencrypt',
     tone: 'defense',
-    card: 'Card 3 — RNR Blinding',
-    note: 'defends the arithmetic feeding the mirror: randomizing the NTT/CRT decorrelates leakage and catches faults.',
+    card: 'Card 3 — Additive-blinding toy',
+    note: 'shows generic decorrelation and duplicate equality; the paper evaluates mixed-block NTT and CRT-RNR.',
   },
 ]
 

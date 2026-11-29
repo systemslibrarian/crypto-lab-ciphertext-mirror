@@ -62,16 +62,17 @@ function beliefPropagation(checks: Check[], channel: Float64Array, reliability: 
 }
 
 /**
- * Hybrid Adaptive-LDPC decryption-failure-oracle attack (ePrint 2026/070, abstracted).
+ * Generic 64-bit parity-decoder teaching model, motivated by but not implementing
+ * the hybrid Adaptive-LDPC attack in ePrint 2026/070.
  *
  * Each query is one of two kinds, through a binary symmetric channel (error pErr,
- * availability alpha):
+ * and a lab-only answer-availability parameter alpha):
  *   - Adaptive direct observation of the least-confident secret coefficient, accumulated
  *     as a per-coefficient log-likelihood ratio (the "Adaptive" half).
  *   - A random degree-6 parity check over the secret coefficients (the "LDPC" half).
- * Belief propagation then fuses the channel LLRs with the parity constraints. The parity
- * checks correct residual errors that per-coefficient voting alone cannot, so recovery
- * climbs for pErr < 0.5 and stalls toward 50% as pErr → 0.5; availability sets the rate.
+ * Belief propagation then fuses the channel LLRs with the parity constraints. This does
+ * not implement the paper's balanced predicates over centered-binomial ML-KEM
+ * coefficients, full-rotation encodings, adaptive linking or chosen-ciphertext geometry.
  */
 export function runDfOracleSim(seedText: string, pErr: number, alpha: number, queryBudget: number): DfRunResult {
   const prng = new Xoshiro256(seedToBigInt(seedText))

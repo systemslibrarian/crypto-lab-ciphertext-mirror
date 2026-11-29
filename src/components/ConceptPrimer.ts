@@ -47,14 +47,14 @@ const GLOSSARY: GlossaryEntry[] = [
       'Any signal that reveals whether a chosen ciphertext decrypted successfully. Repeated queries leak the secret key, even when the signal is noisy or only sometimes available.',
   },
   {
-    term: 'RNR blinding',
+    term: "Paper's CRT-RNR",
     definition:
-      'Randomize-and-Re-randomize. A defense that adds a fresh random mask to intermediate values (in the NTT/CRT arithmetic) so leakage no longer correlates with the secret, and adds a check that catches injected faults.',
+      'A redundant-number representation uses extra moduli so a CRT consistency relation can expose faults. Taha et al. combine that idea with mixed-block NTT blinding; Card 3 does not implement either construction.',
   },
   {
-    term: 'NTT / CRT',
+    term: 'Toy duplicate check',
     definition:
-      'Number-Theoretic Transform and Chinese Remainder Theorem — the fast arithmetic ML-KEM uses for polynomial multiplication, and where RNR blinding inserts its randomness.',
+      'Card 3 compares two byte arrays after applying a generic additive mask. It catches the selected bit flip, but it is not the paper’s redundant-modulus CRT check and cannot establish universal fault coverage.',
   },
 ]
 
@@ -78,9 +78,9 @@ export function renderConceptPrimer(): HTMLElement {
 
     <h3>Two attacks, one defense</h3>
     <ul>
-      <li><strong>Card 1 — Masked Comparison (attack):</strong> even when the mirror comparison is masked, the leakage can still be combined across shares. You'll see that masking only helps when paired with enough noise.</li>
-      <li><strong>Card 2 — Imperfect DF-Oracle (attack):</strong> a noisy, only-sometimes-available failure signal still accumulates into full key recovery given enough queries.</li>
-      <li><strong>Card 3 — RNR Blinding (defense):</strong> randomizing the arithmetic decorrelates the leakage entirely and catches injected faults — the mirror without the leak.</li>
+      <li><strong>Card 1 — generic masking toy:</strong> combines leakage across Boolean shares of a synthetic decision bit. The cited paper instead attacks shares of the ciphertext-difference vector Δbc and separately recovers long-term-key information.</li>
+      <li><strong>Card 2 — generic parity-decoder toy:</strong> fuses direct bit probes and random XOR checks over 64 synthetic bits. It is not the paper’s balanced ML-KEM predicate construction, and its availability control is a lab extension.</li>
+      <li><strong>Card 3 — additive-blinding toy:</strong> compares an unblinded low-byte leakage model with a fresh additive mask and demonstrates byte equality catching one selected fault. It is not the paper’s mixed-block NTT or CRT-RNR implementation.</li>
     </ul>
 
     <h3>How to read each replay</h3>

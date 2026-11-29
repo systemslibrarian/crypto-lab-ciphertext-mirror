@@ -21,23 +21,25 @@ type ReplayContext = {
 
 const replayContextByCard: Record<CardSlug, ReplayContext> = {
   'masked-comparison': {
-    title: 'Masked Comparison Leakage Replay',
+    title: 'Generic Masking Leakage Toy',
     citation: 'Hermelink et al., ePrint 2024/060',
-    context: 'FO mirror comparison leakage under masking order escalation.',
+    context: 'Boolean-share leakage toy, placed beside a paper about masked Δbc comparison leakage.',
     summary:
       'This replay demonstrates correlation trends and trace-effort shifts as masking order and noise settings vary.',
   },
   'imperfect-df-oracle': {
-    title: 'Imperfect DF-Oracle Replay',
+    title: 'Generic Parity-Decoder Toy',
     citation: 'Guo, Nabokov, Johansson, ePrint 2026/070',
-    context: 'Noisy and partial decryption-failure feedback can still accumulate useful signal.',
-    summary: 'This replay demonstrates recovery trend and confidence behavior as oracle error and availability change.',
+    context: 'Synthetic noisy XOR observations, not the paper’s balanced ML-KEM predicate construction.',
+    summary:
+      'This replay demonstrates a generic recovery trend as error and lab-only availability change; it does not reproduce the paper’s query count.',
   },
   'rnr-blinding': {
-    title: 'NTT + CRT RNR Blinding Replay',
+    title: 'Additive-Blinding Toy',
     citation: 'Taha et al., ePrint 2025/181',
-    context: 'Matched A/B replay compares unblinded and blinded behavior with optional fault injection.',
-    summary: 'This replay demonstrates directional defense impact in synthetic leakage and branch-state outcomes.',
+    context: 'Matched generic A/B leakage model with a duplicate-byte check for one selected fault.',
+    summary:
+      'This replay does not implement the paper’s mixed-block NTT or redundant-modulus CRT consistency relation.',
   },
 }
 

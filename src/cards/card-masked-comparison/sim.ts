@@ -1,16 +1,14 @@
 import { booleanMaskByte } from '../../lib/leakage/masking'
-import { mlKemDecaps, mlKemEncaps, mlKemKeyGen } from '../../lib/mlkem/kem'
 import { seedToBigInt, Xoshiro256 } from '../../lib/prng/xoshiro256'
-import type { MlKemLevel } from '../../components/types'
 
 export type MaskedRunOutput = {
   /** Running |correlation| of the higher-order distinguisher as traces accumulate, per masking order. */
   curves: Record<0 | 1 | 2 | 3, number[]>
   /** Estimated traces to reach 95% confidence, per masking order. */
   tracesNeeded95: Record<0 | 1 | 2 | 3, number>
-  /** Global index (0..secretBits-1) of the real shared-secret bit this run resolved. */
+  /** Index (0..255) of the synthetic decision-bit fixture this run resolves. */
   targetIndex: number
-  /** The actual value (0/1) of that recovered ML-KEM shared-secret bit. */
+  /** The seeded value (0/1) of that synthetic fixture bit. */
   targetBit: number
 }
 
@@ -82,9 +80,9 @@ export type MechanismTrace = {
 
 /** A short, honest walkthrough: the same model as the full sim, one trace at a time. */
 export type MechanismSample = {
-  /** The one real ML-KEM shared-secret bit being resolved (0/1). */
+  /** The synthetic Boolean decision-bit fixture being resolved (0/1). */
   targetBit: number
-  /** Global secret-bit index this run targets. */
+  /** Fixture-bit index this run targets. */
   targetIndex: number
   /** The masking order this walkthrough illustrates. */
   order: number
@@ -105,24 +103,16 @@ export type MechanismSample = {
  * later measures — just made visible for a handful of traces instead of tens of thousands.
  */
 export async function sampleMaskingMechanism(
-  level: MlKemLevel,
   seedText: string,
   sigma: number,
   bitIndex: number,
   order: number,
   traceCount = 6,
 ): Promise<MechanismSample> {
-  const keyPair = await mlKemKeyGen(level, seedText)
-  const encaps = await mlKemEncaps(keyPair.pk, `${seedText}:encap`)
-  const sharedSecret = await mlKemDecaps(keyPair.sk, keyPair.z, encaps.ciphertext)
-  const secretBitLength = sharedSecret.length * 8
-
-  const targetIndex = ((bitIndex % secretBitLength) + secretBitLength) % secretBitLength
-  const targetByte = sharedSecret[targetIndex >> 3] ?? 0
-  const targetBit = (targetByte >> (targetIndex & 7)) & 1
+  const { targetIndex, targetBit } = syntheticTarget(seedText, bitIndex)
 
   // Same seed stream shape as the full sim so the walkthrough is a faithful prefix.
-  const prng = new Xoshiro256(seedToBigInt(`${seedText}:L${level}:bit${targetIndex}:order:${order}`))
+  const prng = new Xoshiro256(seedToBigInt(`${seedText}:synthetic:bit${targetIndex}:order:${order}`))
 
   const traces: MechanismTrace[] = []
   const runningCorrelation: number[] = []
@@ -164,13 +154,11 @@ export async function sampleMaskingMechanism(
 }
 
 /**
- * Faithful higher-order CPA against a Boolean-masked decision bit.
+ * Generic higher-order CPA toy against a Boolean-masked decision bit.
  *
  * Model (per query trace t):
- *   - The attack targets one real bit of the ML-KEM shared secret (`targetBit`, chosen by
- *     the "Target bit" control). Each trace the attacker submits a chosen ciphertext that
- *     toggles the masked comparison, so the device's decision bit b_t = targetBit XOR
- *     toggle varies across traces; resolving the correlation recovers the genuine key bit.
+ *   - The attack targets one seeded synthetic bit (`targetBit`, chosen by the "Target bit"
+ *     control). A known toggle makes b_t = targetBit XOR toggle vary across traces.
  *   - The device splits b_t into d+1 Boolean shares (XOR of the shares = b_t).
  *   - Each share leaks its centered Hamming weight plus Gaussian noise N(0, sigma):
  *         leak_i = (share_i - 0.5) + noise_i
@@ -178,30 +166,20 @@ export async function sampleMaskingMechanism(
  *     must combine shares. The optimal distinguisher for Boolean masking is the
  *     **product of the centered share leakages**, whose mean depends on b_t.
  *
- * The number of traces to win scales like SNR^-(d+1): it grows exponentially with
- * masking order d AND the gap between orders widens as noise rises. That coupling is
- * the whole lesson of ePrint 2024/060 — masking order alone is not a sufficient defense.
+ * The number of traces in this toy scales like SNR^-(d+1): it grows exponentially with
+ * masking order d and the gap between orders widens as noise rises.
+ *
+ * This is deliberately not Hermelink et al.'s target. The paper attacks shares of the
+ * ciphertext-difference vector Δbc in a Galois-field comparison, classifies decryption
+ * failure versus success, and feeds those classifications to a separate long-term-key
+ * recovery. It does not mask or recover bits of the 256-bit session shared secret.
  */
 export async function runMaskedComparisonSim(
-  level: MlKemLevel,
   seedText: string,
   sigma: number,
   bitIndex: number,
 ): Promise<MaskedRunOutput> {
-  // Run the real pedagogical ML-KEM. Decapsulation yields the genuine shared secret;
-  // its bits are the values the masked FO comparison protects, so the higher-order CPA
-  // below is recovering real ML-KEM secret bits rather than a bare synthetic coin.
-  const keyPair = await mlKemKeyGen(level, seedText)
-  const encaps = await mlKemEncaps(keyPair.pk, `${seedText}:encap`)
-  const sharedSecret = await mlKemDecaps(keyPair.sk, keyPair.z, encaps.ciphertext)
-  const secretBitLength = sharedSecret.length * 8
-
-  // The single real shared-secret bit this run attacks — selected by the "Target bit"
-  // control. Recovering any one bit costs the same in this idealized model, so the
-  // control changes which genuine key bit is resolved, not the difficulty.
-  const targetIndex = ((bitIndex % secretBitLength) + secretBitLength) % secretBitLength
-  const targetByte = sharedSecret[targetIndex >> 3] ?? 0
-  const targetBit = (targetByte >> (targetIndex & 7)) & 1
+  const { targetIndex, targetBit } = syntheticTarget(seedText, bitIndex)
 
   const curves: Record<0 | 1 | 2 | 3, number[]> = { 0: [], 1: [], 2: [], 3: [] }
   const tracesNeeded95: Record<0 | 1 | 2 | 3, number> = { 0: 0, 1: 0, 2: 0, 3: 0 }
@@ -209,9 +187,9 @@ export async function runMaskedComparisonSim(
   const sampleEvery = Math.max(1, Math.floor(ESTIMATION_TRACES / CURVE_POINTS))
 
   for (const order of [0, 1, 2, 3] as const) {
-    // Level and target bit feed the seed stream so each order's trace set is independent
-    // and deterministic.
-    const prng = new Xoshiro256(seedToBigInt(`${seedText}:L${level}:bit${targetIndex}:order:${order}`))
+    // Target bit and order feed the seed stream so each trace set is independent and
+    // deterministic. No ML-KEM parameter set participates in this generic toy.
+    const prng = new Xoshiro256(seedToBigInt(`${seedText}:synthetic:bit${targetIndex}:order:${order}`))
 
     // Running sums for the point-biserial correlation between the combined
     // distinguisher value and the secret decision bit.
@@ -222,11 +200,8 @@ export async function runMaskedComparisonSim(
     let sxy = 0
 
     for (let t = 1; t <= ESTIMATION_TRACES; t += 1) {
-      // Each trace the attacker submits a chosen ciphertext that toggles the masked
-      // comparison's outcome ~half the time. The device's decision bit is the targeted
-      // genuine secret bit XOR that known toggle, so it varies across traces (which the
-      // point-biserial correlation needs) while the value the CPA resolves is the real
-      // ML-KEM key bit `targetBit`.
+      // A known synthetic toggle makes the Boolean fixture vary across traces, which the
+      // point-biserial correlation needs. This is mechanism-only data, not ML-KEM key data.
       const induced = prng.nextFloat() < 0.5 ? 0 : 1
       const decisionBit = targetBit ^ induced
       const shares = booleanMaskByte(decisionBit, order, prng)
@@ -256,4 +231,16 @@ export async function runMaskedComparisonSim(
   }
 
   return { curves, tracesNeeded95, targetIndex, targetBit }
+}
+
+function syntheticTarget(
+  seedText: string,
+  bitIndex: number,
+): {
+  targetIndex: number
+  targetBit: number
+} {
+  const targetIndex = ((bitIndex % 256) + 256) % 256
+  const prng = new Xoshiro256(seedToBigInt(`${seedText}:synthetic-delta:${targetIndex}`))
+  return { targetIndex, targetBit: prng.nextU32() & 1 }
 }

@@ -2,7 +2,6 @@ import { renderCheckboxField, renderSliderField, renderTextField } from '../../c
 import { renderInterpretationBlock } from '../../components/InterpretationBlock'
 import { renderMaskingMechanismStrip } from '../../components/MaskingMechanismStrip'
 import { renderPaperMapping } from '../../components/PaperMapping'
-import { renderParamSelector } from '../../components/ParamSelector'
 import { renderProgressBar } from '../../components/ProgressBar'
 import { renderRealityPanel } from '../../components/RealityPanel'
 import { renderScholarBadge } from '../../components/ScholarBadge'
@@ -10,7 +9,6 @@ import { renderTakeaway } from '../../components/Takeaway'
 import { renderTraceBarChart } from '../../components/TraceBarChart'
 import { renderTraceViewer } from '../../components/TraceViewer'
 import { renderVerdictBanner, type VerdictTone } from '../../components/VerdictBanner'
-import type { MlKemLevel } from '../../components/types'
 import { maskedComparisonReality } from './reality'
 import { MAX_TRACE_ESTIMATE, runMaskedComparisonSim, sampleMaskingMechanism } from './sim'
 
@@ -18,31 +16,6 @@ const ORDERS = [0, 1, 2, 3] as const
 type Order = (typeof ORDERS)[number]
 
 const FLOOR_TRACES = MAX_TRACE_ESTIMATE
-
-// Tier names are deliberately hedged ("illustrative") so a screenshot of the chart cannot
-// be mis-cited as a real-world break cost — the numbers are scaled pedagogical estimates.
-const TIERS: Array<{ max: number; label: string }> = [
-  { max: 10_000, label: 'Illustrative: trivial-recovery tier' },
-  { max: 100_000, label: 'Illustrative: weak — modest noise' },
-  { max: 1_000_000, label: 'Illustrative: moderate-effort tier' },
-  { max: 10_000_000, label: 'Illustrative: strong-defense tier' },
-  { max: Number.POSITIVE_INFINITY, label: 'Out of replay reach' },
-]
-
-const REFERENCES = [
-  { at: 10_000, label: 'illustrative unprotected-break tier' },
-  { at: 1_000_000, label: 'illustrative moderate-effort tier' },
-  { at: 10_000_000, label: 'illustrative strong-defense tier' },
-]
-
-function tierFor(value: number): string {
-  for (const tier of TIERS) {
-    if (value < tier.max) {
-      return tier.label
-    }
-  }
-  return 'Out of replay reach'
-}
 
 function average(values: number[]): number {
   if (values.length === 0) return 0
@@ -71,8 +44,8 @@ function verdictForRun(values: Record<Order, number>, sigma: number): VerdictBun
   if (isAtFloor(values)) {
     return {
       tone: 'floor',
-      headline: 'Noise has buried the channel — no order is distinguishable here',
-      detail: `At sigma=${sigma.toFixed(2)} even the unmasked order d=0 falls below the replay's correlation floor, so every estimate pins at the same ceiling. This is the noise dominating, not masking — it would hide an unprotected implementation too.`,
+      headline: 'Noise has buried this synthetic channel',
+      detail: `At sigma=${sigma.toFixed(2)} even d=0 falls below the toy's correlation floor, so every estimate pins at the same ceiling.`,
       nextStep:
         'Lower sigma toward 0.6 so the cheapest orders climb above the floor and the order-by-order separation becomes visible.',
     }
@@ -86,32 +59,29 @@ function verdictForRun(values: Record<Order, number>, sigma: number): VerdictBun
   if (bestVal < 50_000) {
     return {
       tone: 'bad',
-      headline: `Order d=${best} leaks fast — ~${compact(bestVal)} traces is in the practical attacker tier`,
-      detail: `The cheapest masked branch reaches 95% confidence in ${bestVal.toLocaleString()} traces. Higher orders cost ${spread.toFixed(1)}× more, but the cheapest path still wins.`,
+      headline: `Synthetic order d=${best} resolves near ${compact(bestVal)} traces`,
+      detail: `The cheapest branch in this toy reaches 95% confidence in ${bestVal.toLocaleString()} scaled traces. Higher orders cost ${spread.toFixed(1)}× more.`,
       nextStep: 'Push sigma higher to see whether the gap between orders widens or collapses to the floor.',
     }
   }
   if (bestVal < 1_000_000) {
     return {
       tone: 'warn',
-      headline: `Mixed: best order d=${best} reaches 95% near ${compact(bestVal)} traces`,
-      detail: `Distinguishability is reduced but the cheapest order still sits in the moderate-effort tier. Spread across orders is ${spread.toFixed(1)}×.`,
+      headline: `Synthetic best order d=${best} reaches 95% near ${compact(bestVal)} traces`,
+      detail: `The toy's distinguishability is reduced. Spread across orders is ${spread.toFixed(1)}×.`,
       nextStep: 'Enable Run A vs Run B and lift the second sigma to confirm the trend is monotonic in noise.',
     }
   }
   return {
     tone: 'good',
-    headline: `Defense holding — best order needs ~${compact(bestVal)} traces`,
-    detail: `Even the cheapest masking order requires ${bestVal.toLocaleString()} traces at 95% confidence. Spread across orders is ${spread.toFixed(1)}×.`,
+    headline: `Synthetic signal attenuated — best order needs ~${compact(bestVal)} traces`,
+    detail: `Even the cheapest branch in this toy requires ${bestVal.toLocaleString()} scaled traces. Spread across orders is ${spread.toFixed(1)}×.`,
     nextStep: 'Lower sigma to find the threshold where the defense starts to break down.',
   }
 }
 
 /**
- * Renders the accumulating partial-key strip: one cell per resolved bit index, showing the
- * real recovered value (0/1). Turns dead "Target bit" knob-fiddling into a visible lesson —
- * change the bit, run, and watch a genuine ML-KEM shared-secret bit get filled in, all at
- * the same cost. `recovered` is a live index→value map mutated across runs.
+ * Renders the accumulating synthetic-fixture strip: one cell per resolved bit index.
  */
 function renderKeyStrip(recovered: Map<number, number>): HTMLElement {
   const wrap = document.createElement('div')
@@ -122,8 +92,8 @@ function renderKeyStrip(recovered: Map<number, number>): HTMLElement {
   const count = recovered.size
   label.innerHTML =
     count === 0
-      ? 'No key bits resolved yet — pick a <strong>Target bit</strong> and run to fill this in.'
-      : `Recovered ${count} shared-secret bit${count === 1 ? '' : 's'} so far (each cost the same to resolve):`
+      ? 'No synthetic fixture bits resolved yet — pick a <strong>Target synthetic bit</strong> and run.'
+      : `Resolved ${count} synthetic fixture bit${count === 1 ? '' : 's'} so far:`
   wrap.append(label)
 
   if (count > 0) {
@@ -133,7 +103,7 @@ function renderKeyStrip(recovered: Map<number, number>): HTMLElement {
     const indices = Array.from(recovered.keys()).sort((a, b) => a - b)
     strip.setAttribute(
       'aria-label',
-      `Recovered key bits by index: ${indices.map((i) => `bit ${i} = ${recovered.get(i)}`).join(', ')}.`,
+      `Resolved synthetic fixture bits by index: ${indices.map((i) => `bit ${i} = ${recovered.get(i)}`).join(', ')}.`,
     )
     indices.forEach((i) => {
       const cell = document.createElement('span')
@@ -158,15 +128,14 @@ export function renderMaskedComparisonCardView(): HTMLElement {
   const card = document.createElement('section')
   card.className = 'card-shell'
 
-  // Persists across runs within this card instance: which real key bits the attacker
-  // has resolved, and their values. Mutated whenever a run actually breaks a bit.
+  // Persists across runs within this card instance: which synthetic fixture bits resolve.
   const recoveredBits = new Map<number, number>()
 
   const head = document.createElement('div')
   head.className = 'card-head'
   const titleBlock = document.createElement('div')
   titleBlock.innerHTML =
-    '<h2>2024/060 - Masked Comparison Leakage</h2><p>FO mirror comparison leakage under masking order escalation.</p>'
+    '<h2>2024/060 context - generic masking toy</h2><p>A synthetic Boolean-share leakage model; the paper’s target is the ciphertext-difference vector Δbc.</p>'
   head.append(
     titleBlock,
     renderScholarBadge({
@@ -180,18 +149,11 @@ export function renderMaskedComparisonCardView(): HTMLElement {
 
   const setup = document.createElement('div')
   setup.className = 'card-setup'
-  let level: MlKemLevel = 512
   let sigma = 0.6
   let sigmaCompare = 1.2
   let seed = 'mirror-card-1'
   let bitIndex = 0
   let compareMode = false
-
-  setup.append(
-    renderParamSelector(level, (next) => {
-      level = next
-    }),
-  )
 
   const seedInput = document.createElement('input')
   seedInput.value = seed
@@ -216,7 +178,7 @@ export function renderMaskedComparisonCardView(): HTMLElement {
   bitInput.min = '0'
   bitInput.max = '255'
   bitInput.value = String(bitIndex)
-  bitInput.setAttribute('aria-label', 'Target plaintext bit index')
+  bitInput.setAttribute('aria-label', 'Target synthetic decision bit index')
   bitInput.addEventListener('input', () => {
     // Track the value leniently while typing so multi-digit entry and clearing work.
     const next = Number(bitInput.value)
@@ -266,7 +228,7 @@ export function renderMaskedComparisonCardView(): HTMLElement {
   placeholder.className = 'output-block output-placeholder'
   placeholder.innerHTML = `
     <h3 class="card-section-title">Replay output</h3>
-    <p>Click <strong>Run leakage replay</strong> to populate this panel. You'll get a one-line verdict, a bar chart of trace effort per masking order with reference brackets, and the per-order distinguisher correlation building up across traces inside a collapsed panel.</p>
+    <p>Click <strong>Run leakage replay</strong> to populate this panel. You'll get a one-line verdict, a bar chart of relative toy trace effort per masking order, and the per-order distinguisher correlation building up across traces inside a collapsed panel.</p>
   `
 
   const resultMount = document.createElement('div')
@@ -277,28 +239,28 @@ export function renderMaskedComparisonCardView(): HTMLElement {
   keyBlock.className = 'output-block key-strip-block'
   const keyTitle = document.createElement('h3')
   keyTitle.className = 'card-section-title'
-  keyTitle.textContent = 'Recovered key bits (accumulates across runs)'
+  keyTitle.textContent = 'Synthetic decision-bit worksheet (accumulates across runs)'
   const keyMount = document.createElement('div')
   keyMount.append(renderKeyStrip(recoveredBits))
   keyBlock.append(keyTitle, keyMount)
 
   const chartInterpretation = renderInterpretationBlock({
     whatSeeing:
-      'Each bar is the traces a higher-order CPA needs at 95% confidence to recover the masked decision bit against masking order d. The distinguisher is the product of the d+1 share leakages — the optimal combiner for Boolean masking.',
+      'Each bar is the scaled trace count this generic higher-order-correlation toy needs at 95% confidence to distinguish its masked Boolean fixture. The distinguisher is the product of the d+1 share leakages.',
     parameterChange:
       "Adding one masking order multiplies the attacker's cost, and raising sigma multiplies it again per order — so the gap between d=0 and d=3 fans out as noise rises. At very low sigma masking barely helps; the orders nearly collapse together.",
     whyMatters:
-      'This coupling is the core claim of 2024/060: masking order alone is not a defense. What protects you is order combined with enough noise. Read the chart as "is the cheapest order still in an attacker-feasible tier?"',
+      "This toy shows order/noise coupling. Hermelink et al. instead attack Boolean shares of the ciphertext-difference vector Δbc and classify decryption failure; the paper's long-term-key recovery is a separate stage.",
     notProve:
-      'Trace counts are scaled pedagogical estimates from an idealized single-bit leakage model, not measured break costs against any real implementation.',
+      'These are scaled teaching-model counts. They are not the paper’s trace budgets, do not target an ML-KEM session-secret bit and are not implementation-security evidence.',
   })
 
   const mapping = renderPaperMapping({
     paperClaim:
-      'Higher-order masking of FO comparison can still leak under realistic side-channel observation assumptions.',
-    demoModels:
-      'Seeded synthetic leakage with configurable Gaussian noise and order-based comparison replay over repeated traces.',
-    demoOmits: 'Real power/EM captures, alignment complexities, and hardware-specific pipeline effects.',
+      'Leakage from shares of the FO ciphertext-difference vector Δbc can classify decryption failure or success and support a separate long-term-key-recovery method under the paper’s physical-access and chosen-ciphertext assumptions.',
+    demoModels: 'A generic seeded Boolean-masking correlation toy with configurable Gaussian noise.',
+    demoOmits:
+      'The paper’s Galois-field comparison, Δbc shares, decryption-failure classifier, long-term-secret recovery, physical traces and measured budgets.',
   })
 
   run.addEventListener('click', async () => {
@@ -323,10 +285,8 @@ export function renderMaskedComparisonCardView(): HTMLElement {
         })
       }
 
-      const result = await runMaskedComparisonSim(level, seed, sigma, bitIndex)
-      const compareResult = compareMode
-        ? await runMaskedComparisonSim(level, `${seed}:compare`, sigmaCompare, bitIndex)
-        : null
+      const result = await runMaskedComparisonSim(seed, sigma, bitIndex)
+      const compareResult = compareMode ? await runMaskedComparisonSim(`${seed}:compare`, sigmaCompare, bitIndex) : null
 
       resultMount.innerHTML = ''
       resultMount.classList.remove('is-running')
@@ -360,11 +320,10 @@ export function renderMaskedComparisonCardView(): HTMLElement {
           rows: ORDERS.map((o) => ({
             label: `d=${o}`,
             value: result.tracesNeeded95[o],
-            caption: tierFor(result.tracesNeeded95[o]),
+            caption: 'relative teaching-model estimate',
             highlight: o === best,
           })),
-          references: REFERENCES,
-          unitLabel: 'Lower is easier for the attacker. Tick marks show pedagogical reference tiers.',
+          unitLabel: 'Lower means easier to distinguish inside this synthetic model.',
           badge:
             'Scaled teaching estimates — not real-world break costs. Read the shape (order × noise), not the absolute numbers.',
         }),
@@ -375,11 +334,10 @@ export function renderMaskedComparisonCardView(): HTMLElement {
       // higher order (prefer d=2 so the XOR-split into 3 shares and their product are visible),
       // at the same seed/sigma/bit — so what the strip shows is a faithful prefix of the run.
       const mechOrder = 2
-      const mechSample = await sampleMaskingMechanism(level, seed, sigma, bitIndex, mechOrder)
+      const mechSample = await sampleMaskingMechanism(seed, sigma, bitIndex, mechOrder)
       resultMount.append(renderMaskingMechanismStrip(mechSample))
 
-      // Accumulating partial key: the best order broke this bit iff its estimate is below the
-      // replay ceiling (correlation lifted off the floor). Record the real recovered value.
+      // Accumulating fixture: record the seeded toy bit when correlation lifts off the floor.
       if (result.tracesNeeded95[best] < FLOOR_TRACES * 0.999) {
         recoveredBits.set(result.targetIndex, result.targetBit)
       }
@@ -416,10 +374,9 @@ export function renderMaskedComparisonCardView(): HTMLElement {
             rows: ORDERS.map((o) => ({
               label: `d=${o}`,
               value: compareResult.tracesNeeded95[o],
-              caption: tierFor(compareResult.tracesNeeded95[o]),
+              caption: 'relative teaching-model estimate',
               highlight: o === bestB,
             })),
-            references: REFERENCES,
             badge: 'Scaled teaching estimates — not real-world break costs.',
           }),
         )
@@ -429,7 +386,7 @@ export function renderMaskedComparisonCardView(): HTMLElement {
         compareNote.className = 'run-summary'
         const ratio = avgA > 0 ? avgB / avgA : 1
         if (ratio > 1.25) {
-          compareNote.textContent = `Run B costs the attacker ~${ratio.toFixed(1)}× more traces on average than Run A — raising sigma from ${sigma.toFixed(2)} to ${sigmaCompare.toFixed(2)} hardened the channel in this replay.`
+          compareNote.textContent = `Run B needs ~${ratio.toFixed(1)}× more scaled traces on average than Run A in this toy after sigma rises from ${sigma.toFixed(2)} to ${sigmaCompare.toFixed(2)}.`
         } else if (ratio < 0.8) {
           compareNote.textContent = `Run B is ~${(1 / ratio).toFixed(1)}× cheaper than Run A — the second parameter set leaks more in this replay window.`
         } else {
@@ -526,9 +483,9 @@ export function renderMaskedComparisonCardView(): HTMLElement {
     renderSliderField('Noise σ (Run A)', sigmaInput),
     renderSliderField('Noise σ (Run B)', sigmaCompareInput),
     renderTextField(
-      'Target bit (0–255)',
+      'Target synthetic bit (0–255)',
       bitInput,
-      'Changes which real key bit is resolved, not the difficulty — every bit costs the same here. Recovered bits accumulate in the key strip after each run.',
+      'Changes only the seeded synthetic fixture bit. This is not an ML-KEM key-bit selector or the paper’s Δbc target.',
     ),
     compareWrap,
     run,
@@ -536,7 +493,7 @@ export function renderMaskedComparisonCardView(): HTMLElement {
 
   const takeaway = renderTakeaway({
     takeaway:
-      "Masking order alone is not a defense. Each extra share multiplies the attacker's trace cost only when there is enough noise to hide the combined leakage — at low σ even d=3 falls quickly.",
+      'In this generic Boolean-masking toy, each extra share raises the scaled correlation cost only when enough noise is present. The result is a mechanism illustration, not a replay of the paper’s ML-KEM target.',
     experiments: [
       'Set σ to 0.20 and run: the four orders barely separate — masking is nearly useless without noise.',
       'Raise σ to 1.5: now d=3 costs thousands of times more than d=0. Order + noise is what protects you.',

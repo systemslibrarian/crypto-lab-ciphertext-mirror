@@ -5,7 +5,7 @@
  * it never shows the *cause*. This strip makes one concrete trace visible, step by step,
  * using the exact same model the full replay measures (see `sampleMaskingMechanism`):
  *
- *   target secret bit  →  XOR-split into d+1 colored share tiles
+ *   synthetic fixture bit  →  XOR-split into d+1 colored share tiles
  *                      →  each tile emits (Hamming weight − 0.5) + Gaussian noise
  *                      →  the leaks multiply into one distinguisher number
  *                      →  that number accumulates, trace by trace, into |correlation|.
@@ -87,7 +87,7 @@ export function renderMaskingMechanismStrip(sample: MechanismSample): HTMLElemen
 
   const intro = document.createElement('p')
   intro.className = 'mech-intro'
-  intro.innerHTML = `The bar chart totals tens of thousands of traces. Here are the first few of that same run, decomposed. The attack is resolving one real ML-KEM shared-secret bit — <strong>bit #${sample.targetIndex}, value ${sample.targetBit}</strong>. Each trace the device splits its (toggled) decision bit into ${sample.order + 1} random share${sample.order > 0 ? 's' : ''}; the attacker only sees each share's noisy leak and multiplies them. Watch the running correlation: with more shares and noise it stays near zero far longer — which is <em>why</em> higher order costs more traces.`
+  intro.innerHTML = `The bar chart totals tens of thousands of synthetic traces. Here are the first few of that same run, decomposed. This generic masking toy resolves <strong>fixture bit #${sample.targetIndex}, value ${sample.targetBit}</strong>; it is not an ML-KEM session-key bit or the paper's Δbc target. Each trace splits its toggled decision bit into ${sample.order + 1} random share${sample.order > 0 ? 's' : ''}; the observer sees each share's noisy leak and multiplies them. Watch the running correlation: with more shares and noise it stays near zero far longer.`
   section.append(intro)
 
   const traceList = document.createElement('div')

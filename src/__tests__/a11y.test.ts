@@ -78,7 +78,7 @@ describe('accessibility (axe-core, structural)', () => {
     const h2 = document.createElement('h2')
     h2.textContent = 'Mechanisms'
     main.append(h2, renderTannerGraph())
-    const sample = await sampleMaskingMechanism(512, 'a11y-mech', 0.8, 0, 2)
+    const sample = await sampleMaskingMechanism('a11y-mech', 0.8, 0, 2)
     main.append(renderMaskingMechanismStrip(sample))
 
     expect(await violationsFor(document.body)).toEqual([])
@@ -87,7 +87,7 @@ describe('accessibility (axe-core, structural)', () => {
   test.each([
     ['masked comparison', renderMaskedComparisonCard],
     ['imperfect DF-oracle', renderImperfectDfOracleCard],
-    ['RNR blinding', renderRnrBlindingCard],
+    ['additive-blinding toy', renderRnrBlindingCard],
   ])('%s replay has no structural violations', async (_name, render) => {
     const main = document.getElementById('app') as HTMLElement
     main.append(render())

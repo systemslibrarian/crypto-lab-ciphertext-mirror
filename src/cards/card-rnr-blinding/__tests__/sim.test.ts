@@ -5,7 +5,7 @@ function finalValue(curve: number[]): number {
   return curve[curve.length - 1] ?? 0
 }
 
-describe('RNR blinding A/B model', () => {
+describe('generic additive-blinding A/B model', () => {
   test('blinding emerges from the mask: unblinded leaks, blinded collapses', async () => {
     const r = runBlindingSim('blinding-test', 0.6, false)
     const unblinded = finalValue(r.unblindedCorrelation)
@@ -18,7 +18,7 @@ describe('RNR blinding A/B model', () => {
     expect(blinded).toBeLessThan(unblinded * 0.3)
   })
 
-  test('the blinded integrity check catches an injected fault', async () => {
+  test('the duplicate-byte toy catches its selected injected fault', async () => {
     const clean = runBlindingSim('fault-test', 0.6, false)
     expect(clean.blindedState).toBe('OK')
     expect(clean.unblindedState).toBe('OK')

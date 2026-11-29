@@ -15,8 +15,8 @@ type CardInfo = {
 const cards: CardInfo[] = [
   {
     slug: 'masked-comparison',
-    title: 'Masked Comparison Leakage',
-    hook: 'Higher-order masking of the FO comparison still leaks.',
+    title: 'Generic Masking Leakage Toy',
+    hook: 'Boolean-share leakage toy; the paper targets the ciphertext-difference vector Δbc.',
     mirror: 'cracked',
     scholar: {
       title: "The Insecurity of Masked Comparisons: SCAs on ML-KEM's FO-Transform",
@@ -28,8 +28,8 @@ const cards: CardInfo[] = [
   },
   {
     slug: 'imperfect-df-oracle',
-    title: 'Imperfect DF-Oracle',
-    hook: 'Even a noisy, imperfect oracle is enough.',
+    title: 'Generic Parity-Decoder Toy',
+    hook: 'Synthetic 64-bit model; the paper uses balanced predicates over ML-KEM coefficients.',
     mirror: 'clouded',
     scholar: {
       title:
@@ -42,8 +42,8 @@ const cards: CardInfo[] = [
   },
   {
     slug: 'rnr-blinding',
-    title: 'NTT + CRT RNR Blinding',
-    hook: 'NTT + CRT blinding holds under SCA and fault.',
+    title: 'Additive-Blinding Toy',
+    hook: 'Generic masking and byte equality; the paper evaluates mixed-block NTT and CRT-RNR.',
     mirror: 'hardened',
     scholar: {
       title: 'Combined blinding Side-Channel and Fault countermeasures for Lattice-Based schemes',

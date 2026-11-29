@@ -2,7 +2,6 @@ import { renderSliderField, renderTextField } from '../../components/Field'
 import { renderOracleInformation } from '../../components/OracleInformation'
 import { renderInterpretationBlock } from '../../components/InterpretationBlock'
 import { renderPaperMapping } from '../../components/PaperMapping'
-import { renderParamSelector } from '../../components/ParamSelector'
 import { renderProgressBar } from '../../components/ProgressBar'
 import { renderRealityPanel } from '../../components/RealityPanel'
 import { renderScholarBadge } from '../../components/ScholarBadge'
@@ -10,7 +9,6 @@ import { renderTakeaway } from '../../components/Takeaway'
 import { renderTannerGraph } from '../../components/TannerGraph'
 import { renderTraceViewer } from '../../components/TraceViewer'
 import { renderVerdictBanner, type VerdictTone } from '../../components/VerdictBanner'
-import type { MlKemLevel } from '../../components/types'
 import { imperfectDfReality } from './reality'
 import { runDfOracleSim } from './sim'
 
@@ -22,16 +20,16 @@ function verdictForDf(recovered: number, avgConfidence: number, pErr: number, al
   if (recovered >= 0.9) {
     return {
       tone: 'bad',
-      headline: `Oracle leaked the secret — ${recPct}% recovered`,
-      detail: `Even with error rate ${pErr.toFixed(2)} and availability ${alpha.toFixed(2)}, the adaptive replay drove recovery past 90% with average confidence ${confPct}%.`,
+      headline: `Toy decoder inferred ${recPct}% of its 64-bit fixture`,
+      detail: `With error rate ${pErr.toFixed(2)} and lab-only availability ${alpha.toFixed(2)}, this generic parity model passed 90% with average confidence ${confPct}%.`,
       nextStep: 'Push pErr above 0.35 or drop availability below 0.20 to find the point where recovery stalls.',
     }
   }
   if (recovered >= 0.6) {
     return {
       tone: 'warn',
-      headline: `Partial recovery — ${recPct}% of components inferred`,
-      detail: `Recovery is incomplete (avg confidence ${confPct}%) but well above guessing. Belief propagation is fusing the noisy per-coefficient evidence with the LDPC parity checks to correct errors.`,
+      headline: `Toy partial inference — ${recPct}% of bits`,
+      detail: `Inference is incomplete (avg confidence ${confPct}%) but above guessing. Generic belief propagation fuses direct bit evidence with random degree-6 parity checks.`,
       nextStep:
         'Lower error rate to model a cleaner channel, or raise availability to confirm the trend keeps climbing.',
     }
@@ -72,7 +70,7 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
   head.className = 'card-head'
   const titleBlock = document.createElement('div')
   titleBlock.innerHTML =
-    '<h2>2026/070 - Imperfect DF-Oracle</h2><p>Noisy, intermittent oracles still converge under hybrid adaptive-LDPC belief propagation.</p>'
+    '<h2>2026/070 context - generic parity-decoder toy</h2><p>Synthetic direct-bit and random-XOR observations, not the paper’s balanced ML-KEM predicate construction.</p>'
   head.append(
     titleBlock,
     renderScholarBadge({
@@ -87,16 +85,9 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
 
   const setup = document.createElement('div')
   setup.className = 'card-setup'
-  let level: MlKemLevel = 768
   let seed = 'mirror-card-2'
   let pErr = 0.2
   let alpha = 0.5
-
-  setup.append(
-    renderParamSelector(level, (next) => {
-      level = next
-    }),
-  )
 
   const seedInput = document.createElement('input')
   seedInput.value = seed
@@ -122,7 +113,7 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
   alphaInput.max = '1'
   alphaInput.step = '0.01'
   alphaInput.value = String(alpha)
-  alphaInput.setAttribute('aria-label', 'Oracle availability')
+  alphaInput.setAttribute('aria-label', 'Lab-only answer availability')
   alphaInput.addEventListener('input', () => {
     alpha = Number(alphaInput.value)
   })
@@ -155,22 +146,22 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
 
   const chartInterpretation = renderInterpretationBlock({
     whatSeeing:
-      'The curve tracks the fraction of secret coefficients recovered as queries accumulate. Queries split between adaptive per-coefficient observations and random LDPC parity checks; a belief-propagation decoder over the Tanner graph fuses both into a marginal belief per coefficient.',
+      'The curve tracks a synthetic 64-bit fixture. Queries split between direct bit observations and random degree-6 parity checks; a generic sum-product decoder fuses both into a marginal belief per bit.',
     parameterChange:
-      "Raising the error rate shrinks each answer's log-likelihood weight, so the curve climbs more slowly and plateaus lower — at pErr≈0.5 it carries almost no information and stalls near 50%. The LDPC parity checks correct residual errors that per-coefficient voting alone cannot, which matters most in the high-noise regime. Lowering availability delivers fewer answers, slowing the climb.",
+      "Raising the error rate shrinks each answer's log-likelihood weight, so the toy curve climbs more slowly and plateaus lower. The availability control is a lab extension that drops answers; it is not the paper's binary-symmetric-oracle accuracy parameter.",
     whyMatters:
-      "It demonstrates the paper's core point: a decryption-failure oracle does not need to be reliable to be dangerous. Noisy, intermittent feedback, fused across parity structure, still aggregates into key recovery.",
+      "It demonstrates a generic sum-product mechanism. The paper's efficiency instead comes from balanced predicates over non-binary ML-KEM coefficients, full-rotation geometry and adaptive linking.",
     notProve:
-      "It does not establish end-to-end key-recovery cost on a specific implementation, model the exact chosen-ciphertext construction or the paper's precise code, or give a practical attack timeline.",
+      "It does not replay the paper's decoder or chosen-ciphertext construction, and its 180-query binary result must not be compared with the paper's 2,950-query ML-KEM-768 result.",
   })
 
   const mapping = renderPaperMapping({
     paperClaim:
-      'Hybrid adaptive/LDPC-style strategies can leverage imperfect decryption-failure oracles against ML-KEM-style targets.',
+      'Balanced multi-coefficient predicates, full rotations and adaptive LDPC decoding recover ML-KEM-768 in about 2,950 queries at 95% oracle accuracy under the paper’s model.',
     demoModels:
-      'Seeded imperfect oracle answers through a binary symmetric channel with explicit error-rate and availability, fused by sum-product belief propagation over a hybrid of adaptive per-coefficient observations and random LDPC parity checks.',
+      'A synthetic 64-bit bitstring, direct bit probes, random degree-6 XOR checks and generic sum-product belief propagation. Availability is an added experiment.',
     demoOmits:
-      "The exact chosen-ciphertext construction that realizes the oracle, the paper's precise parity-check geometry and lattice decoding, and implementation-level timing effects.",
+      "Balanced predicates over centered-binomial ML-KEM coefficients, full-rotation encodings, adaptive linking, the paper's ciphertext construction, and its GoFetch measurement pipeline.",
   })
 
   run.addEventListener('click', async () => {
@@ -197,8 +188,8 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
         })
       }
 
-      const budget = level === 1024 ? 240 : 180
-      const result = runDfOracleSim(`${seed}:${level}`, pErr, alpha, budget)
+      const budget = 180
+      const result = runDfOracleSim(seed, pErr, alpha, budget)
       const finalRecovered = result.recoveredOverQueries[result.recoveredOverQueries.length - 1] ?? 0
       const confidences = result.variables.map((v) => v.confidence)
       const avgConfidence = confidences.reduce((a, b) => a + b, 0) / Math.max(1, confidences.length)
@@ -213,10 +204,10 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
           headline: verdict.headline,
           detail: verdict.detail,
           metrics: [
-            { label: 'Recovered fraction', value: `${(finalRecovered * 100).toFixed(1)}%` },
+            { label: 'Toy bits inferred', value: `${(finalRecovered * 100).toFixed(1)}%` },
             { label: 'Avg confidence', value: `${(avgConfidence * 100).toFixed(1)}%` },
             { label: 'Queries used', value: budget.toString() },
-            { label: 'Oracle pErr / α', value: `${pErr.toFixed(2)} / ${alpha.toFixed(2)}` },
+            { label: 'Toy pErr / availability', value: `${pErr.toFixed(2)} / ${alpha.toFixed(2)}` },
           ],
           nextStep: verdict.nextStep,
         }),
@@ -226,7 +217,7 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
       chartCard.className = 'output-block'
       const chartTitle = document.createElement('h3')
       chartTitle.className = 'card-section-title'
-      chartTitle.textContent = 'Recovered fraction over query count'
+      chartTitle.textContent = 'Toy bits inferred over query count'
       chartCard.append(
         chartTitle,
         renderTraceViewer(result.recoveredOverQueries, {
@@ -234,7 +225,7 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
           fixedMaxAbs: 1,
           yLabel: 'recovered',
           xLabel: 'queries →',
-          ariaLabel: `Recovered fraction rises to ${(finalRecovered * 100).toFixed(1)}% over ${budget} oracle queries at error ${pErr.toFixed(2)} and availability ${alpha.toFixed(2)}.`,
+          ariaLabel: `Toy bits inferred rises to ${(finalRecovered * 100).toFixed(1)}% over ${budget} synthetic queries at error ${pErr.toFixed(2)} and lab-only availability ${alpha.toFixed(2)}.`,
         }),
       )
       resultMount.append(chartCard)
@@ -267,13 +258,13 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
   setup.append(
     renderTextField('Seed', seedInput),
     renderSliderField('Oracle error rate', pErrInput),
-    renderSliderField('Oracle availability', alphaInput),
+    renderSliderField('Lab-only answer availability', alphaInput),
     run,
   )
 
   const takeaway = renderTakeaway({
     takeaway:
-      'A leak does not have to be clean to be fatal. Even an oracle that is wrong some of the time and silent most of the time can support key recovery — belief propagation fuses noisy per-coefficient evidence with LDPC parity checks that correct the residual errors.',
+      "This generic parity toy shows how noisy answers can be fused. It is not the paper's ML-KEM query construction or decoder, and the availability control is a lab extension.",
     experiments: [
       'Start at error 0.20 / availability 0.50 and run: recovery still climbs despite an unreliable oracle.',
       'Push error past 0.40 (near a coin flip): the LDPC checks slow the collapse, but near 0.50 the signal finally drowns.',

@@ -78,9 +78,9 @@ test('the landing page offers three paper replays and each opens its own workspa
   await page.goto('.');
   const cards = page.locator('.paper-card');
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText('Masked Comparison Leakage');
-  await expect(cards.nth(1)).toContainText('Imperfect DF-Oracle');
-  await expect(cards.nth(2)).toContainText('NTT + CRT RNR Blinding');
+  await expect(cards.nth(0)).toContainText('Generic Masking Leakage Toy');
+  await expect(cards.nth(1)).toContainText('Generic Parity-Decoder Toy');
+  await expect(cards.nth(2)).toContainText('Additive-Blinding Toy');
   // Each card cites its paper — the lab's "evidence, not assertion" rule.
   await expect(page.locator('.paper-card').nth(0)).toContainText('2024/060');
   await expect(page.locator('.paper-card').nth(1)).toContainText('2026/070');
@@ -92,7 +92,7 @@ test('the landing page offers three paper replays and each opens its own workspa
   const lab = page.locator('#replay-lab');
   await expect(lab).toBeVisible();
   // The workspace names the paper it is replaying, and the card stays highlighted.
-  await expect(lab.locator('.replay-title-block')).toContainText('Imperfect DF-Oracle Replay');
+  await expect(lab.locator('.replay-title-block')).toContainText('Generic Parity-Decoder Toy');
   await expect(lab.locator('.replay-citation')).toHaveText('Guo, Nabokov, Johansson, ePrint 2026/070');
   await expect(page.locator('.paper-card-active')).toHaveCount(1);
   await expect(page.locator('.paper-card-active')).toHaveAttribute('data-card', 'imperfect-df-oracle');
@@ -104,7 +104,7 @@ test('the landing page offers three paper replays and each opens its own workspa
   // The replay is a real route, not just local state: history restores it.
   await page.goBack();
   await expect(page.locator('#replay-lab')).toBeVisible();
-  await expect(page.locator('.replay-title-block')).toContainText('Imperfect DF-Oracle Replay');
+  await expect(page.locator('.replay-title-block')).toContainText('Generic Parity-Decoder Toy');
 });
 
 test('the decapsulation primer pins each card to the stage it attacks or defends', async ({ page }) => {
@@ -122,11 +122,11 @@ test('the decapsulation primer pins each card to the stage it attacks or defends
   await expect(page.locator('.decap-stage-attack')).toHaveCount(2);
   await expect(page.locator('.decap-stage-defense')).toHaveCount(1);
   await expect(stages.nth(3)).toContainText('Attacked here');
-  await expect(stages.nth(3)).toContainText('Card 1 — Masked Comparison');
+  await expect(stages.nth(3)).toContainText('Card 1 — Masking toy / comparison paper');
   await expect(stages.nth(4)).toContainText('Attacked here');
-  await expect(stages.nth(4)).toContainText('Card 2 — Imperfect DF-Oracle');
+  await expect(stages.nth(4)).toContainText('Card 2 — Parity toy / DF-oracle paper');
   await expect(stages.nth(2)).toContainText('Defended here');
-  await expect(stages.nth(2)).toContainText('Card 3 — RNR Blinding');
+  await expect(stages.nth(2)).toContainText('Card 3 — Additive-blinding toy');
 });
 
 // ─── Card 1 — masked comparison leakage ──────────────────────────────────────
@@ -193,9 +193,9 @@ test('card 1: order costs more, but only noise makes the orders separate', async
   }
   for (let i = 0; i < 4; i += 1) expect(high[i]).toBeGreaterThan(low[i]!);
 
-  // The tier captions are the hedged, non-citable labels the lab insists on.
+  // Every bar is scoped as a relative toy estimate, never an attacker-feasibility tier.
   const captions = (await barRows(page)).map((r) => r.caption);
-  for (const c of captions) expect(c).toMatch(/^(Illustrative: |Out of replay reach)/);
+  for (const c of captions) expect(c).toBe('relative teaching-model estimate');
   await expect(page.locator('.bar-chart-badge')).toContainText('not real-world break costs');
 });
 
@@ -262,14 +262,14 @@ test('card 1: the mechanism strip is arithmetic, not decoration', async ({ page 
   expect(Number(/running correlation is only ([\d.]+)/.exec(accum)![1])).toBeLessThanOrEqual(1);
 });
 
-test('card 1: recovered key bits accumulate, and agree with the mechanism strip', async ({ page }) => {
+test('card 1: synthetic fixture bits accumulate and agree with the mechanism strip', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('.?card=masked-comparison');
   await expect(page.locator('#replay-lab')).toBeVisible();
-  await expect(page.locator('.key-strip-label')).toContainText('No key bits resolved yet');
+  await expect(page.locator('.key-strip-label')).toContainText('No synthetic fixture bits resolved yet');
   await expect(page.locator('.key-cell')).toHaveCount(0);
 
-  const bitInput = page.getByLabel(/Target bit/);
+  const bitInput = page.getByLabel(/Target synthetic bit/);
   const recovered = new Map<number, string>();
 
   for (const bit of ['0', '7', '129']) {
@@ -279,7 +279,7 @@ test('card 1: recovered key bits accumulate, and agree with the mechanism strip'
 
     // The strip's headline count, its cells, and its aria-label must all agree.
     const label = (await page.locator('.key-strip-label').textContent())!;
-    const claimed = Number(/Recovered (\d+) shared-secret bit/.exec(label)![1]);
+    const claimed = Number(/Resolved (\d+) synthetic fixture bit/.exec(label)![1]);
     const cells = await page.locator('.key-cell').evaluateAll((els) =>
       els.map((el) => ({
         idx: el.querySelector('.key-cell-idx')!.textContent!,
@@ -290,9 +290,8 @@ test('card 1: recovered key bits accumulate, and agree with the mechanism strip'
     const aria = (await page.locator('.key-strip').getAttribute('aria-label'))!;
     expect(aria.match(/bit \d+ = [01]/g) ?? []).toHaveLength(claimed);
 
-    // The value in the cell must be a real bit, and it must match what the
-    // mechanism strip independently computed for the same secret bit — the two
-    // come from different functions over the same ML-KEM shared secret.
+    // The value must be a binary fixture bit and match the independently rendered
+    // mechanism strip. Neither representation is ML-KEM key material.
     const mech = (await page.locator('.mech-intro').textContent())!;
     const [, mechIdx, mechVal] = /bit #(\d+), value ([01])/.exec(mech)!;
     expect(mechIdx).toBe(bit);
@@ -315,17 +314,17 @@ test('card 2: a clean oracle takes everything, a coin-flip oracle takes nothing'
   await page.goto('.?card=imperfect-df-oracle');
   await expect(page.locator('#replay-lab')).toBeVisible();
   const pErr = page.getByLabel('Oracle error rate', { exact: true });
-  const alpha = page.getByLabel('Oracle availability', { exact: true });
+  const alpha = page.getByLabel('Lab-only answer availability', { exact: true });
 
   // Near-perfect oracle: the paper's premise — the key falls.
   await setSlider(pErr, '0.01');
   await setSlider(alpha, '1');
   await runReplay(page, 'Run oracle replay');
   let m = await metrics(page);
-  expect(Number(m['Recovered fraction']!.replace('%', ''))).toBeGreaterThanOrEqual(90);
-  await expect(page.locator('.verdict-headline').first()).toContainText('Oracle leaked the secret');
+  expect(Number(m['Toy bits inferred']!.replace('%', ''))).toBeGreaterThanOrEqual(90);
+  await expect(page.locator('.verdict-headline').first()).toContainText('Toy decoder inferred');
   await expect(page.locator('.verdict-label').first()).toHaveText('Leakage detected');
-  expect(m['Oracle pErr / α']).toBe('0.01 / 1.00');
+  expect(m['Toy pErr / availability']).toBe('0.01 / 1.00');
 
   // The card's own limit: at pErr → 0.5 the channel carries nothing and recovery
   // sits at coin-flip. This is the honest boundary, not a stronger claim.
@@ -333,7 +332,7 @@ test('card 2: a clean oracle takes everything, a coin-flip oracle takes nothing'
   await setSlider(alpha, '0.5');
   await runReplay(page, 'Run oracle replay');
   m = await metrics(page);
-  const stalled = Number(m['Recovered fraction']!.replace('%', ''));
+  const stalled = Number(m['Toy bits inferred']!.replace('%', ''));
   expect(stalled).toBeLessThan(70);
   expect(Number(m['Avg confidence']!.replace('%', ''))).toBeLessThan(10);
   await expect(page.locator('.verdict-headline').first()).toContainText('Replay stalled');
@@ -343,7 +342,7 @@ test('card 2: a clean oracle takes everything, a coin-flip oracle takes nothing'
   await setSlider(alpha, '0.5');
   await runReplay(page, 'Run oracle replay');
   m = await metrics(page);
-  expect(Number(m['Recovered fraction']!.replace('%', ''))).toBeGreaterThan(stalled);
+  expect(Number(m['Toy bits inferred']!.replace('%', ''))).toBeGreaterThan(stalled);
 });
 
 test('card 2: the confidence strip and the curve agree with the verdict metrics', async ({ page }) => {
@@ -351,11 +350,11 @@ test('card 2: the confidence strip and the curve agree with the verdict metrics'
   await page.goto('.?card=imperfect-df-oracle');
   await expect(page.locator('#replay-lab')).toBeVisible();
   await setSlider(page.getByLabel('Oracle error rate', { exact: true }), '0.05');
-  await setSlider(page.getByLabel('Oracle availability', { exact: true }), '0.6');
+  await setSlider(page.getByLabel('Lab-only answer availability', { exact: true }), '0.6');
   await runReplay(page, 'Run oracle replay');
 
   const m = await metrics(page);
-  const recovered = Number(m['Recovered fraction']!.replace('%', ''));
+  const recovered = Number(m['Toy bits inferred']!.replace('%', ''));
 
   // Headline and metric are two renderings of one number.
   await expect(page.locator('.verdict-headline').first()).toContainText(`${recovered.toFixed(1)}%`);
@@ -363,7 +362,7 @@ test('card 2: the confidence strip and the curve agree with the verdict metrics'
   // The convergence curve's own description must quote the same figure and budget.
   const curve = (await page.locator('.output-mount [role="img"]').first().getAttribute('aria-label'))!;
   expect(curve).toContain(`${recovered.toFixed(1)}%`);
-  expect(curve).toContain(`over ${m['Queries used']} oracle queries`);
+  expect(curve).toContain(`over ${m['Queries used']} synthetic queries`);
 
   // The per-component strip: one cell per secret coefficient, and its summary
   // count must equal the cells that actually exceed 50% confidence.
@@ -380,16 +379,15 @@ test('card 2: the confidence strip and the curve agree with the verdict metrics'
   expect(Math.abs(Number(m['Avg confidence']!.replace('%', '')) - mean)).toBeLessThan(0.15);
 });
 
-test('card 2: the query budget follows the ML-KEM level', async ({ page }) => {
+test('card 2: its fixed toy budget is not presented as an ML-KEM parameter-set result', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('.?card=imperfect-df-oracle');
   await expect(page.locator('#replay-lab')).toBeVisible();
   await runReplay(page, 'Run oracle replay');
-  expect((await metrics(page))['Queries used']).toBe('180'); // default ML-KEM-768
-
-  await page.getByLabel('ML-KEM level').selectOption('1024');
-  await runReplay(page, 'Run oracle replay');
-  expect((await metrics(page))['Queries used']).toBe('240');
+  expect((await metrics(page))['Queries used']).toBe('180');
+  await expect(page.getByLabel('ML-KEM level')).toHaveCount(0);
+  await expect(page.locator('.paper-mapping')).toContainText('2,950 queries');
+  await expect(page.locator('.paper-mapping')).toContainText('synthetic 64-bit bitstring');
 });
 
 test('card 2: the Tanner graph really repairs the wrong bit', async ({ page }) => {
@@ -421,6 +419,16 @@ test('card 2: the Tanner graph really repairs the wrong bit', async ({ page }) =
 });
 
 // ─── Card 3 — RNR blinding (the defense) ─────────────────────────────────────
+
+test('card 3: the FNvR fixture separates an intentional leak without claiming proof', async ({ page }) => {
+  await page.goto('.?card=rnr-blinding');
+  const fixture = page.locator('.fnvr-validation');
+  await expect(fixture).toContainText('Both classes');
+  await expect(fixture).toContainText('reject');
+  await expect(fixture).toContainText('atomic-reference model gives |t|=0.00');
+  await expect(fixture).toContainText('intentionally leaky partial-comparison model gives |t|=');
+  await expect(fixture).toContainText('does not prove implementation security');
+});
 
 test('card 3: blinding collapses the correlation, and the headline matches its own ratio', async ({ page }) => {
   test.setTimeout(180_000);
@@ -461,7 +469,7 @@ test('card 3: an injected fault is caught by the blinded path and missed by the 
   test.setTimeout(180_000);
   await page.goto('.?card=rnr-blinding');
   await expect(page.locator('#replay-lab')).toBeVisible();
-  await page.getByLabel('Enable single-bit fault injection').check();
+  await page.getByLabel('Enable toy single-bit fault injection').check();
   await runReplay(page, 'Run blinding replay');
 
   const m = await metrics(page);
@@ -470,13 +478,14 @@ test('card 3: an injected fault is caught by the blinded path and missed by the 
   expect(m['Run B state']).toBe('ABORT');
   expect(m['Sigma / fault']).toBe('0.60 / on');
   await expect(page.locator('.verdict-headline').first()).toHaveText(
-    'Blinding caught the fault — unblinded path tampered, blinded path aborted',
+    'Toy duplicate check caught this injected bit flip',
   );
-  await expect(page.locator('.verdict-detail').first()).toContainText('Run B aborted on the integrity check');
+  await expect(page.locator('.verdict-detail').first()).toContainText('generic byte-array equality');
+  await expect(page.locator('.verdict-detail').first()).toContainText('not CRT-RNR');
 
   // Turning the fault off returns both branches to OK — the ABORT was caused by
   // the injected bit flip, not by the blinding being permanently unhappy.
-  await page.getByLabel('Enable single-bit fault injection').uncheck();
+  await page.getByLabel('Enable toy single-bit fault injection').uncheck();
   await runReplay(page, 'Run blinding replay');
   const clean = await metrics(page);
   expect(clean['Run A state']).toBe('OK');

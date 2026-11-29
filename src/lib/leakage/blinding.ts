@@ -1,6 +1,6 @@
 import { Xoshiro256 } from '../prng/xoshiro256'
 
-export function applyRnrMask(coeffs: Int16Array, prng: Xoshiro256): { masked: Int16Array; mask: Int16Array } {
+export function applyAdditiveMask(coeffs: Int16Array, prng: Xoshiro256): { masked: Int16Array; mask: Int16Array } {
   const mask = new Int16Array(coeffs.length)
   const masked = new Int16Array(coeffs.length)
   for (let i = 0; i < coeffs.length; i += 1) {
@@ -11,7 +11,7 @@ export function applyRnrMask(coeffs: Int16Array, prng: Xoshiro256): { masked: In
   return { masked, mask }
 }
 
-export function removeRnrMask(masked: Int16Array, mask: Int16Array): Int16Array {
+export function removeAdditiveMask(masked: Int16Array, mask: Int16Array): Int16Array {
   const out = new Int16Array(masked.length)
   for (let i = 0; i < masked.length; i += 1) {
     out[i] = (masked[i] ?? 0) - (mask[i] ?? 0)
@@ -19,7 +19,7 @@ export function removeRnrMask(masked: Int16Array, mask: Int16Array): Int16Array 
   return out
 }
 
-export function detectSingleBitFault(before: Uint8Array, after: Uint8Array): boolean {
+export function detectAnyDifference(before: Uint8Array, after: Uint8Array): boolean {
   if (before.length !== after.length) {
     return true
   }

@@ -1,20 +1,35 @@
 import { renderCheckboxField, renderSliderField, renderTextField } from '../../components/Field'
 import { renderInterpretationBlock } from '../../components/InterpretationBlock'
 import { renderPaperMapping } from '../../components/PaperMapping'
-import { renderParamSelector } from '../../components/ParamSelector'
 import { renderProgressBar } from '../../components/ProgressBar'
 import { renderRealityPanel } from '../../components/RealityPanel'
 import { renderScholarBadge } from '../../components/ScholarBadge'
 import { renderTakeaway } from '../../components/Takeaway'
 import { renderTraceViewer } from '../../components/TraceViewer'
 import { renderVerdictBanner, type VerdictTone } from '../../components/VerdictBanner'
-import type { MlKemLevel } from '../../components/types'
+import { fnvrTStatistic, generateFnvrFixture } from '../../lib/leakage/fnvr'
 import { rnrBlindingReality } from './reality'
 import { runBlindingSim } from './sim'
 
 function meanAbs(values: number[]): number {
   if (values.length === 0) return 0
   return values.reduce((acc, v) => acc + Math.abs(v), 0) / values.length
+}
+
+function renderFnvrValidation(): HTMLElement {
+  const atomic = generateFnvrFixture('published-fnvr-fixture', 1_000, 'atomic-reference')
+  const leaky = generateFnvrFixture('published-fnvr-fixture', 1_000, 'leaky-partial-comparison')
+  const atomicT = fnvrTStatistic(atomic)
+  const leakyT = fnvrTStatistic(leaky)
+
+  const section = document.createElement('section')
+  section.className = 'output-block fnvr-validation'
+  section.innerHTML = `
+    <h3 class="card-section-title">FNvR-style regression fixture (<a href="https://eprint.iacr.org/2021/104">Bhasin et al., 2021/104</a>)</h3>
+    <p>Both classes — a fixed valid reference plus the smallest modeled change in one random coefficient, and random invalid inputs — produce the same public result: <strong>reject</strong>. With 1,000 paired synthetic samples per class, the atomic-reference model gives |t|=${atomicT.toFixed(2)}; an intentionally leaky partial-comparison model gives |t|=${leakyT.toFixed(2)}. The conventional exploratory threshold shown here is 4.5.</p>
+    <p><strong>Scope:</strong> this proves the validation fixture catches its seeded leak. A below-threshold synthetic result does not prove implementation security, and it is not the physical TVLA campaign reported in 2025/181.</p>
+  `
+  return section
 }
 
 type Verdict = { tone: VerdictTone; headline: string; detail: string; nextStep: string }
@@ -34,15 +49,15 @@ function verdictForBlinding(
   if (fault && blindedState === 'ABORT' && unblindedState !== 'ABORT') {
     return {
       tone: 'good',
-      headline: 'Blinding caught the fault — unblinded path tampered, blinded path aborted',
-      detail: `Run B aborted on the integrity check while Run A returned ${unblindedState}, exactly the asymmetry the paper highlights.`,
+      headline: 'Toy duplicate check caught this injected bit flip',
+      detail: `Run B aborted on generic byte-array equality while Run A returned ${unblindedState}. This is not CRT-RNR and does not cover the paper's escaping fault classes.`,
       nextStep: 'Disable fault injection and rerun to compare leakage only, isolating the side-channel benefit.',
     }
   }
   if (ratio < 0.6) {
     return {
       tone: 'good',
-      headline: `Blinding holds — leakage correlation is ${reduction} than unblinded`,
+      headline: `Toy masked correlation is ${reduction} than unblinded`,
       detail: `Run A → ${unblindedState}, Run B → ${blindedState}. The random mask decorrelates the blinded path's leakage from the secret at this sigma.`,
       nextStep:
         'Raise sigma to test whether the gap survives heavier noise, or enable fault injection to stress integrity.',
@@ -51,7 +66,7 @@ function verdictForBlinding(
   if (ratio < 0.9) {
     return {
       tone: 'warn',
-      headline: `Modest reduction — blinded leakage is ${reduction} than unblinded`,
+      headline: `Toy masked leakage is ${reduction} than unblinded`,
       detail: `Run A → ${unblindedState}, Run B → ${blindedState}. The defense narrows the correlation but does not eliminate the trend in this run.`,
       nextStep: "Try a different seed to confirm the trend isn't seed-specific, then sweep sigma.",
     }
@@ -72,7 +87,7 @@ export function renderRnrBlindingCardView(): HTMLElement {
   head.className = 'card-head'
   const titleBlock = document.createElement('div')
   titleBlock.innerHTML =
-    '<h2>2025/181 - NTT + CRT RNR Blinding</h2><p>Compare unblinded and blinded pipelines under identical leakage conditions.</p>'
+    '<h2>2025/181 context - additive-blinding toy</h2><p>Generic coefficient masking and a duplicate-byte check, not the paper’s mixed-block NTT or CRT-RNR construction.</p>'
   head.append(
     titleBlock,
     renderScholarBadge({
@@ -86,16 +101,9 @@ export function renderRnrBlindingCardView(): HTMLElement {
 
   const setup = document.createElement('div')
   setup.className = 'card-setup'
-  let level: MlKemLevel = 1024
   let seed = 'mirror-card-3'
   let sigma = 0.6
   let injectFault = false
-
-  setup.append(
-    renderParamSelector(level, (next) => {
-      level = next
-    }),
-  )
 
   const seedInput = document.createElement('input')
   seedInput.value = seed
@@ -120,7 +128,7 @@ export function renderRnrBlindingCardView(): HTMLElement {
   faultToggle.addEventListener('change', () => {
     injectFault = faultToggle.checked
   })
-  const faultWrap = renderCheckboxField('Enable single-bit fault injection', faultToggle)
+  const faultWrap = renderCheckboxField('Enable toy single-bit fault injection', faultToggle)
 
   const run = document.createElement('button')
   run.type = 'button'
@@ -150,22 +158,21 @@ export function renderRnrBlindingCardView(): HTMLElement {
 
   const compareInterpretation = renderInterpretationBlock({
     whatSeeing:
-      'Both panes run the same CPA distinguisher (correlating leakage against the correct-key Hamming-weight prediction) on a pointwise NTT multiply. Run A is unblinded; Run B adds an RNR random mask before the value is processed.',
+      'Both panes run the same synthetic CPA distinguisher on one ML-KEM base-case product. Run A is unblinded; Run B adds an independent field mask before observing only the low byte.',
     parameterChange:
-      "The unblinded correlation climbs to a high plateau; the blinded one stays pinned near zero because the fresh mask is independent of the attacker's prediction. Raising noise lowers the unblinded plateau but the blinded path was already decorrelated. Fault injection trips the blinded path's integrity check (ABORT) while the unblinded path silently returns a tampered result.",
+      'The unblinded toy correlation climbs; the additively masked one stays near zero because the mask is independent of the hypothesis. The fault toggle only demonstrates a duplicate-byte check for one selected bit flip.',
     whyMatters:
-      "The defense gap is emergent, not staged: the blinded curve is flat because the math decorrelates it, demonstrating the paper's claim that RNR blinding removes the exploitable side-channel and adds fault detection.",
+      "This illustrates generic additive decorrelation. It does not demonstrate the paper's mixed-block NTT, redundant moduli, CRT consistency check, fixed-versus-random TVLA or fault campaign.",
     notProve:
-      "It does not prove formal masking security, model real hardware fault fidelity, or measure the blinding's performance overhead.",
+      'It is not implementation-security evidence. The paper reports TVLA measurements, 1.91×–2.72× end-to-end overhead and 55 effective NTT(u) faults that escaped the CRT-RNR check and reached FO.',
   })
 
   const mapping = renderPaperMapping({
     paperClaim:
-      'RNR blinding in NTT/CRT pipelines improves resilience to side-channel and certain fault scenarios for Kyber-like flows.',
-    demoModels:
-      'A deterministic A/B replay with matched seeds comparing synthetic leakage correlation and branch state outcomes.',
+      'A mixed-block NTT blinds twiddle-factor structure, while a CRT redundant-number representation checks consistency across redundant moduli; the measured protection is not universal.',
+    demoModels: 'A generic independent additive mask on one product and byte-array equality for one injected bit flip.',
     demoOmits:
-      'Hardware fault model fidelity, exact instruction-level countermeasures, and complete performance overhead analysis.',
+      'Mixed-block NTT algebra, redundant moduli, a CRT relation, TVLA power/EM captures, measured overhead and the reported escaping faults.',
   })
 
   run.addEventListener('click', async () => {
@@ -188,7 +195,7 @@ export function renderRnrBlindingCardView(): HTMLElement {
         })
       }
 
-      const result = runBlindingSim(`${seed}:${level}`, sigma, injectFault)
+      const result = runBlindingSim(seed, sigma, injectFault)
       const ua = meanAbs(result.unblindedCorrelation)
       const ba = meanAbs(result.blindedCorrelation)
       const ratio = ua > 1e-9 ? ba / ua : 1
@@ -267,7 +274,7 @@ export function renderRnrBlindingCardView(): HTMLElement {
 
       runStatus.textContent = `Replay complete. ${verdict.headline}.`
     } catch (error) {
-      console.error('RNR blinding replay failed', error)
+      console.error('Additive-blinding toy failed', error)
       resultMount.innerHTML =
         '<section class="output-block"><p class="run-status">The replay hit an unexpected error and was halted. Adjust the parameters and run again.</p></section>'
       runStatus.textContent = 'Replay failed. Adjust the parameters and run again.'
@@ -286,11 +293,11 @@ export function renderRnrBlindingCardView(): HTMLElement {
 
   const takeaway = renderTakeaway({
     takeaway:
-      'Blinding removes the leak at its source. Because a fresh random mask is added before the value is processed, the leakage no longer tracks the secret — the blinded curve stays flat no matter the noise, and the integrity check catches injected faults.',
+      "An independent additive mask decorrelates this toy's low-byte leakage. Its duplicate check catches the selected bit flip, but neither mechanism is the paper's CRT-RNR implementation and the result does not cover every fault.",
     experiments: [
       'Run with fault injection off: the unblinded curve climbs while the blinded one stays pinned near zero.',
       'Lower σ to 0.2: the unblinded path leaks even harder, yet blinding still holds flat.',
-      'Turn on fault injection: the blinded path ABORTs while the unblinded path silently returns a tampered result.',
+      'Turn on the toy fault: byte-array equality ABORTs; then read why that is not a universal CRT-RNR result.',
     ],
   })
 
@@ -302,6 +309,7 @@ export function renderRnrBlindingCardView(): HTMLElement {
     progressMount,
     resultMount,
     compareInterpretation,
+    renderFnvrValidation(),
     mapping,
     renderRealityPanel(rnrBlindingReality),
   )
