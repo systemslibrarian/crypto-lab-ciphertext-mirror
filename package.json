@@ -34,18 +34,18 @@
     "deploy": "gh workflow run deploy-pages.yml --repo systemslibrarian/crypto-lab-ciphertext-mirror --ref main"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
-    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.14.1",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "jsdom": "^30.1.3",
     "prettier": "^3.10.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.0.3"
   }
 }
