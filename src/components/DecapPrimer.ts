@@ -4,7 +4,7 @@
  * All three replays attack (or defend) one specific step of the ML-KEM decapsulation
  * flow: the Fujisaki–Okamoto re-encryption comparison — the "mirror". A crypto newcomer
  * has no picture of the *normal* flow those attacks perturb. This renders that flow once,
- * as a labeled pipeline (ciphertext → decrypt → re-encrypt → compare → accept/reject),
+ * as a labeled pipeline (ciphertext → decrypt → re-encrypt → compare → select),
  * and marks exactly where each card's attack/defense strikes, so the black box is opened
  * at least at diagram level before the attack cards. Links the sibling kyber-vault demo
  * for the full, honest decapsulation implementation.
@@ -43,9 +43,9 @@ const STAGES: Stage[] = [
   },
   {
     key: 'branch',
-    label: 'Accept K  /  Reject → K̄',
+    label: 'Select real K  /  fallback K̄',
     detail:
-      'If the mirror matches, output the real shared secret K. If not, output a pseudo-random reject value K̄ (implicit rejection) so failures reveal nothing by design.',
+      'If the mirror matches, select the real shared secret K. Otherwise select the pseudorandom fallback K̄. Correct implicit rejection exposes no separate failure flag, but side-channel behavior can still reveal which path was selected.',
   },
 ]
 
@@ -80,6 +80,8 @@ const MARKERS: Marker[] = [
 export function renderDecapPrimer(): HTMLElement {
   const details = document.createElement('details')
   details.className = 'decap-primer'
+  details.id = 'exhibit-decapsulation'
+  details.setAttribute('data-reading-exhibit', 'decapsulation')
   details.open = true
 
   const summary = document.createElement('summary')

@@ -1,6 +1,7 @@
 import { renderScholarBadge } from './ScholarBadge'
 import type { MirrorState, ScholarMeta } from './types'
 import { renderMirror } from '../lib/viz/mirror'
+import { readingNoteElement } from '../reading'
 
 type CardSlug = 'masked-comparison' | 'imperfect-df-oracle' | 'rnr-blinding'
 
@@ -62,7 +63,9 @@ export function renderCardGrid(onOpen: (slug: CardSlug) => void, selected?: Card
   cards.forEach((card) => {
     const article = document.createElement('article')
     article.className = 'paper-card'
+    article.id = `exhibit-${card.slug}`
     article.setAttribute('data-card', card.slug)
+    article.setAttribute('data-reading-exhibit', card.slug)
     if (selected === card.slug) {
       article.classList.add('paper-card-active')
     }
@@ -94,7 +97,7 @@ export function renderCardGrid(onOpen: (slug: CardSlug) => void, selected?: Card
     actions.className = 'paper-card-actions'
     actions.append(button)
 
-    article.append(top, mirror, meta, actions)
+    article.append(top, mirror, meta, readingNoteElement(card.slug), actions)
     section.append(article)
   })
 

@@ -68,3 +68,35 @@ test('no WCAG A/AA violations in dark theme', async ({ page }) => {
   await scan(page);
 });
 
+for (const viewport of [
+  { name: 'desktop', width: 1280, height: 900 },
+  { name: 'narrow', width: 380, height: 800 },
+] as const) {
+  test(`Challenge result and error have no WCAG A/AA violations at ${viewport.name}`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000)
+    await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./#challenge')
+    await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 })
+    await page
+      .locator('#student-code')
+      .fill('def recover(oracle) -> bytes:\n    return bytes([0, 0, 0, 0, 0, 0, 0, 0])\n')
+    await page.locator('#student-trials').fill('10')
+    await page.locator('#student-run').click()
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', {
+      timeout: 180_000,
+    })
+    await scan(page)
+    await page
+      .locator('#student-code')
+      .fill("def recover(oracle) -> bytes:\n    raise ValueError('accessible error')\n")
+    await page.locator('#student-run').click()
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', {
+      timeout: 180_000,
+    })
+    await scan(page)
+  })
+}
+

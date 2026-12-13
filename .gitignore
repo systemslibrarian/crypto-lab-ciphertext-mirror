@@ -13,6 +13,8 @@ dist
 coverage
 *.local
 BLOCKERS.md
+__pycache__/
+*.py[cod]
 
 # Playwright a11y gate artifacts
 /test-results/

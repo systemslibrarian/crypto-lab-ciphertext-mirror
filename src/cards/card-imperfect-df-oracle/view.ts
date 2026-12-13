@@ -5,6 +5,7 @@ import { renderPaperMapping } from '../../components/PaperMapping'
 import { renderProgressBar } from '../../components/ProgressBar'
 import { renderRealityPanel } from '../../components/RealityPanel'
 import { renderScholarBadge } from '../../components/ScholarBadge'
+import { readingNoteElement } from '../../reading'
 import { renderTakeaway } from '../../components/Takeaway'
 import { renderTannerGraph } from '../../components/TannerGraph'
 import { renderTraceViewer } from '../../components/TraceViewer'
@@ -274,6 +275,7 @@ export function renderImperfectDfOracleCardView(): HTMLElement {
 
   card.append(
     head,
+    readingNoteElement('imperfect-df-oracle'),
     takeaway,
     // Mechanism, before the run controls: the toy Tanner graph shows *how* parity checks
     // repair a wrong guess — the one thing the recovery curve below asserts but cannot show.

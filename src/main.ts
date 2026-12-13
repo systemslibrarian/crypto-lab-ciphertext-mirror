@@ -5,6 +5,7 @@ import { renderHero } from './components/Hero'
 import { renderMaskedComparisonCard } from './cards/card-masked-comparison'
 import { renderImperfectDfOracleCard } from './cards/card-imperfect-df-oracle'
 import { renderRnrBlindingCard } from './cards/card-rnr-blinding'
+import { readingSectionMarkup } from './reading'
 import './styles/cards.css'
 import './styles/header.css'
 import './styles/layout.css'
@@ -61,8 +62,18 @@ const main = document.createElement('main')
 main.id = 'app'
 main.tabIndex = -1
 
-page.append(skipLink, main)
+const reading = document.createElement('section')
+reading.id = 'lecture-reading'
+reading.className = 'lecture-reading'
+reading.innerHTML = readingSectionMarkup()
+
+page.append(skipLink, main, reading)
 root.append(page)
+
+let activeChallengeMount: (() => Promise<void>) | undefined
+let challengeObserver: IntersectionObserver | undefined
+let challengeWorkspace: { dispose(): void } | undefined
+let renderGeneration = 0
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -88,11 +99,74 @@ function setCard(card: CardSlug | null, scrollToReplay = false): void {
   render(scrollToReplay)
 }
 
+function routeLearningHash(): void {
+  if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`)
+  }
+  if (location.hash === '#challenge' || location.hash.startsWith('#share=')) {
+    void activeChallengeMount?.().then(() => {
+      if (location.hash === '#challenge') {
+        document.querySelector('#challenge')?.scrollIntoView({ block: 'start' })
+      }
+    })
+  }
+}
+
+function appendChallenge(callout: HTMLAnchorElement): void {
+  const generation = renderGeneration
+  const challenge = document.createElement('section')
+  challenge.id = 'challenge'
+  challenge.className = 'challenge-shell'
+  challenge.setAttribute('data-reading-exhibit', 'challenge')
+  challenge.innerHTML =
+    '<h2>Challenge</h2><p>The shared Python workspace loads when this section approaches the viewport.</p>'
+  main.append(challenge)
+
+  let mounting: Promise<void> | undefined
+  const mount = (): Promise<void> => {
+    if (mounting) return mounting
+    mounting = import('./student-challenge').then(({ mountCiphertextMirrorChallenge }) => {
+      if (generation !== renderGeneration || challenge !== document.querySelector('#challenge')) return
+      challenge.replaceChildren()
+      challengeWorkspace = mountCiphertextMirrorChallenge(challenge)
+    })
+    return mounting
+  }
+  activeChallengeMount = mount
+  callout.addEventListener('click', () => void mount())
+
+  challengeObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        challengeObserver?.disconnect()
+        void mount()
+      }
+    },
+    { rootMargin: '300px 0px' },
+  )
+  challengeObserver.observe(challenge)
+  routeLearningHash()
+}
+
 function render(scrollToReplay = false): void {
+  renderGeneration += 1
+  challengeObserver?.disconnect()
+  challengeObserver = undefined
+  challengeWorkspace?.dispose()
+  challengeWorkspace = undefined
+  activeChallengeMount = undefined
   main.innerHTML = ''
   const selectedCard = currentCard()
 
   main.append(renderHero())
+
+  const callout = document.createElement('aside')
+  callout.className = 'challenge-callout'
+  const calloutLink = document.createElement('a')
+  calloutLink.href = '#challenge'
+  calloutLink.textContent = '🎯 Challenge — write your own attack in Python and measure it →'
+  callout.append(calloutLink)
+  main.append(callout)
 
   const landing = document.createElement('section')
   landing.className = 'landing-shell'
@@ -117,22 +191,19 @@ function render(scrollToReplay = false): void {
   )
   main.append(landing)
 
-  if (!selectedCard) {
-    return
-  }
+  if (selectedCard) {
+    const replayContext = replayContextByCard[selectedCard]
 
-  const replayContext = replayContextByCard[selectedCard]
+    const replaySection = document.createElement('section')
+    replaySection.id = 'replay-lab'
+    replaySection.className = 'replay-lab'
 
-  const replaySection = document.createElement('section')
-  replaySection.id = 'replay-lab'
-  replaySection.className = 'replay-lab'
+    const replayHeader = document.createElement('div')
+    replayHeader.className = 'replay-header'
 
-  const replayHeader = document.createElement('div')
-  replayHeader.className = 'replay-header'
-
-  const replayTitleBlock = document.createElement('div')
-  replayTitleBlock.className = 'replay-title-block'
-  replayTitleBlock.innerHTML = `
+    const replayTitleBlock = document.createElement('div')
+    replayTitleBlock.className = 'replay-title-block'
+    replayTitleBlock.innerHTML = `
     <p class="replay-kicker">Replay context: selected paper</p>
     <h2>${replayContext.title}</h2>
     <p class="replay-citation">${replayContext.citation}</p>
@@ -140,42 +211,47 @@ function render(scrollToReplay = false): void {
     <p>${replayContext.summary}</p>
   `
 
-  const back = document.createElement('button')
-  back.type = 'button'
-  back.className = 'open-btn replay-close-btn'
-  back.textContent = 'Close replay'
-  back.addEventListener('click', () => {
-    setCard(null)
-  })
-  replayHeader.append(replayTitleBlock, back)
-  replaySection.append(replayHeader)
-
-  if (selectedCard === 'masked-comparison') {
-    replaySection.append(renderMaskedComparisonCard())
-  }
-  if (selectedCard === 'imperfect-df-oracle') {
-    replaySection.append(renderImperfectDfOracleCard())
-  }
-  if (selectedCard === 'rnr-blinding') {
-    replaySection.append(renderRnrBlindingCard())
-  }
-
-  main.append(replaySection)
-  if (scrollToReplay) {
-    replaySection.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
+    const back = document.createElement('button')
+    back.type = 'button'
+    back.className = 'open-btn replay-close-btn'
+    back.textContent = 'Close replay'
+    back.addEventListener('click', () => {
+      setCard(null)
     })
-    // Move keyboard focus into the opened workspace so it is reachable without a mouse.
-    const focusTarget = replaySection.querySelector<HTMLElement>('h2')
-    if (focusTarget) {
-      focusTarget.tabIndex = -1
-      focusTarget.focus({ preventScroll: true })
+    replayHeader.append(replayTitleBlock, back)
+    replaySection.append(replayHeader)
+
+    if (selectedCard === 'masked-comparison') {
+      replaySection.append(renderMaskedComparisonCard())
+    }
+    if (selectedCard === 'imperfect-df-oracle') {
+      replaySection.append(renderImperfectDfOracleCard())
+    }
+    if (selectedCard === 'rnr-blinding') {
+      replaySection.append(renderRnrBlindingCard())
+    }
+
+    main.append(replaySection)
+    if (scrollToReplay) {
+      replaySection.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      })
+      // Move keyboard focus into the opened workspace so it is reachable without a mouse.
+      const focusTarget = replaySection.querySelector<HTMLElement>('h2')
+      if (focusTarget) {
+        focusTarget.tabIndex = -1
+        focusTarget.focus({ preventScroll: true })
+      }
     }
   }
+
+  appendChallenge(calloutLink)
+  document.documentElement.setAttribute('data-app-ready', 'true')
 }
 
 window.addEventListener('popstate', () => {
   render(false)
 })
+window.addEventListener('hashchange', routeLearningHash)
 render()

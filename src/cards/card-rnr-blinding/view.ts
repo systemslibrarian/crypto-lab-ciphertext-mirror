@@ -4,6 +4,7 @@ import { renderPaperMapping } from '../../components/PaperMapping'
 import { renderProgressBar } from '../../components/ProgressBar'
 import { renderRealityPanel } from '../../components/RealityPanel'
 import { renderScholarBadge } from '../../components/ScholarBadge'
+import { readingNoteElement } from '../../reading'
 import { renderTakeaway } from '../../components/Takeaway'
 import { renderTraceViewer } from '../../components/TraceViewer'
 import { renderVerdictBanner, type VerdictTone } from '../../components/VerdictBanner'
@@ -24,6 +25,7 @@ function renderFnvrValidation(): HTMLElement {
 
   const section = document.createElement('section')
   section.className = 'output-block fnvr-validation'
+  section.setAttribute('data-reading-exhibit', 'fnvr')
   section.innerHTML = `
     <h3 class="card-section-title">FNvR-style regression fixture (<a href="https://eprint.iacr.org/2021/104">Bhasin et al., 2021/104</a>)</h3>
     <p>Both classes — a fixed valid reference plus the smallest modeled change in one random coefficient, and random invalid inputs — produce the same public result: <strong>reject</strong>. With 1,000 paired synthetic samples per class, the atomic-reference model gives |t|=${atomicT.toFixed(2)}; an intentionally leaky partial-comparison model gives |t|=${leakyT.toFixed(2)}. The conventional exploratory threshold shown here is 4.5.</p>
@@ -303,6 +305,7 @@ export function renderRnrBlindingCardView(): HTMLElement {
 
   card.append(
     head,
+    readingNoteElement('rnr-blinding'),
     takeaway,
     setup,
     runStatus,
@@ -310,6 +313,7 @@ export function renderRnrBlindingCardView(): HTMLElement {
     resultMount,
     compareInterpretation,
     renderFnvrValidation(),
+    readingNoteElement('fnvr'),
     mapping,
     renderRealityPanel(rnrBlindingReality),
   )

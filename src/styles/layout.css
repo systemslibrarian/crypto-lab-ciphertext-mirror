@@ -12,6 +12,110 @@ main {
   flex: 1;
 }
 
+.challenge-callout {
+  margin: -0.25rem 0 1.5rem;
+  border: 1px solid var(--border-control);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.55rem;
+  background: color-mix(in oklab, var(--surface) 90%, var(--accent));
+}
+
+.challenge-callout a {
+  display: block;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.challenge-callout a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.challenge-shell,
+.lecture-reading {
+  width: min(100% - 2rem, 1088px);
+  margin: 2rem auto 0;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.challenge-shell {
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.student-workspace.challenge-shell {
+  --bg-raised: var(--surface-alt);
+  --surface-2: var(--surface-alt);
+  --surface-3: color-mix(in oklab, var(--surface-alt) 84%, var(--accent));
+  --border: var(--border-color);
+  --border-strong: var(--border-control);
+  --text-dim: var(--text-muted);
+  --accent-ink: #071512;
+  --neutral: var(--text-muted);
+  --neutral-bg: var(--surface-alt);
+  --warning-bg: #302510;
+  --alarm: var(--danger);
+  --alarm-bg: #321815;
+  --alarm-ink: #ffd9d5;
+  --ok: var(--success);
+  --ok-bg: #10291f;
+  --ok-ink: #c9f8df;
+}
+
+.lecture-reading {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  color: var(--text);
+}
+
+.lecture-reading h2 {
+  margin-top: 0;
+}
+
+.reading-list {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.25rem;
+}
+
+.reading-list li {
+  padding-left: 0.3rem;
+  line-height: 1.6;
+}
+
+.reading-refs {
+  display: block;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.reading-why {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+}
+
+.reading-card-note {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.reading-card-note p {
+  margin: 0;
+}
+
+.reading-card-note p + p {
+  margin-top: 0.5rem;
+}
+
 .scripture-footer {
   text-align: center;
   padding: 2rem 1rem;

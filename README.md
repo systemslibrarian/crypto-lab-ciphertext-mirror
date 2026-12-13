@@ -4,7 +4,9 @@
 
 This demo is a browser-based educational replay centered on ML-KEM decapsulation behavior, including the K-PKE flow and the FO re-encryption comparison path. The cryptographic core implements the **deterministic internal ML-KEM algorithms in FIPS 203 §6** — Keccak/SHA-3, the matrix generation, the ML-KEM NTT, CBD sampling, compression, and the Fujisaki–Okamoto transform — written in inspectable TypeScript and **validated byte-for-byte against the official NIST known-answer vectors** for ML-KEM-512/768/1024. On top of that core, the three cards run _simulated_ side-channel leakage, oracle, and blinding experiments to illustrate how the cited attacks and defenses behave. It is intended for mechanism understanding; the core is written for teaching, not constant-time hardened or CAVP-certified, so it is not for real-world deployment or attack tooling.
 
-To make the mechanisms visible rather than merely asserted, the lab opens with a labeled **decapsulation pipeline primer** (ciphertext → decrypt → re-encrypt → compare → accept/reject). Each card then labels the boundary between its synthetic teaching model and the cited paper. Card 1 animates a generic Boolean-share trace with Hamming-weight-plus-noise leakage and a product distinguisher; its fixture bits are not ML-KEM key material or the paper's Δbc target. Card 2 renders a toy Tanner graph over 64 synthetic bits; it is not the paper's balanced non-binary predicate construction. Card 3 compares generic additive masking with an unblinded low-byte leakage model and uses byte equality for one selected fault; it is not the paper's mixed-block NTT or CRT-RNR implementation.
+The final **Challenge** asks students to write their own Python recovery program against a disclosed synthetic noisy threshold oracle. Every trial samples a fresh eight-coefficient secret and independent answer noise; only exact recovery wins. This scalar teaching game is intentionally simpler than the cited balanced nonbinary ML-KEM predicates and does not claim that correct ML-KEM exposes such an oracle.
+
+To make the mechanisms visible rather than merely asserted, the lab opens with a labeled **decapsulation pipeline primer** (ciphertext → decrypt → re-encrypt → compare → select the real or fallback shared secret). Each card then labels the boundary between its synthetic teaching model and the cited paper. Card 1 animates a generic Boolean-share trace with Hamming-weight-plus-noise leakage and a product distinguisher; its fixture bits are not ML-KEM key material or the paper's Δbc target. Card 2 renders a toy Tanner graph over 64 synthetic bits; it is not the paper's balanced non-binary predicate construction. Card 3 compares generic additive masking with an unblinded low-byte leakage model and uses byte equality for one selected fault; it is not the paper's mixed-block NTT or CRT-RNR implementation.
 
 ## Exhibits
 
@@ -13,6 +15,7 @@ To make the mechanisms visible rather than merely asserted, the lab opens with a
 3. **Card 2 — generic parity-decoder toy (2026/070 context):** noisy direct bit observations and random degree-6 XOR checks over a synthetic 64-bit string. Guo et al. instead use balanced predicates over non-binary ML-KEM coefficients, full rotations, and adaptive linking; their 2,950-query ML-KEM-768 result at 95% oracle accuracy is not transferable to this toy. The toy's answer-availability control is a lab-only extension.
 4. **Card 3 — additive-blinding toy (2025/181 context):** matched low-byte CPA models plus a duplicate-byte check for one selected bit flip. Taha et al. evaluate mixed-block NTT blinding, redundant-modulus CRT consistency, fixed-versus-random TVLA, 1.91×–2.72× end-to-end overhead, and a fault campaign in which 55 effective NTT(u) faults escaped the CRT-RNR check and reached the FO transform.
 5. **FNvR-style regression fixture (2021/104 method):** fixed-plus-minimal-noise and random invalid classes both reject; the seeded test detects an intentionally leaky partial-comparison model but not an atomic reference model. This validates the test fixture, not implementation security.
+6. **Challenge — noisy coefficient recovery:** write `def recover(oracle) -> bytes:` in Python, use at most 352 synthetic threshold comparisons, and measure exact recovery across fresh secrets. The downloadable dependency-free kit mirrors the browser game.
 
 The browser derives its demonstration inputs from a text seed to make a run repeatable. The public interfaces in FIPS 203 §7 specify random generation for KeyGen and Encaps, input checks, and handling of sensitive intermediates. Matching internal test vectors covers the tested computations. It does not validate the browser as a cryptographic module. [FIPS 203, §§6–7](https://doi.org/10.6028/NIST.FIPS.203).
 
@@ -50,6 +53,7 @@ Replay workflow highlights:
 - Decoder behavior that depends on secret data (e.g., correction patterns) can give an attacker information; belief-propagation / LDPC-style decoders are sensitive to such leakage.
 - Treating simulated, seeded results as physical-device evidence: the experiments model mechanisms, not measured trace budgets or real break costs.
 - Reusing or mishandling randomness/NTT state outside a hardened implementation can break the security assumptions the FIPS 203 design relies on.
+- Repeating a noisy observation helps only when the answers are informative and the assumed error model is justified. Majority-vote gains in the Challenge require independent flips; correlated physical traces need a different analysis, as the selected oracle paper makes explicit.
 
 **Research extension:** [Das, ePrint 2026/2239](https://eprint.iacr.org/2026/2239.pdf) (preprint, September 27, 2026) extends the earlier tail-comparison case: full key recovery is reported for ML-KEM-512/768/1024 with a single unverified ciphertext **v coordinate**, against deliberately faulty comparison simulations built on kyber-py. The identifiability theorem depends on a stated regularity assumption; recovery costs are empirical and key-dependent. An unchecked u coordinate is not covered by that single-v result. This lab does not reproduce the recovery or show a break of correctly implemented ML-KEM.
 
@@ -107,6 +111,28 @@ No environment variables are required.
   within 3× of each other; at σ=1.5 d=3 costs over 1000× d=0), as are the limit and defense
   paths: a coin-flip oracle stalls at chance, and an injected fault leaves the unblinded
   branch TAMPERED while the blinded branch ABORTs.
+
+The rollout adds 7 Challenge/reading unit checks and 5 dependency-free Python-kit checks to the existing core suite. Browser tests cover the shared panel identity and order, known-good and negative controls, stale-result lifecycle, duplicate runs, runtime-load failure, student exceptions, wrong return types, timeouts, sharing, both legacy anchors, Further reading, and desktop/narrow accessibility against the production build.
+
+## Python Challenge kit
+
+The panel downloads `ciphertext-mirror-python-kit.zip`, containing `oracle.py`,
+`run_game.py`, `starters/`, `solutions/`, fixtures, tests, and the shared helper
+functions. Run it with the Python standard library:
+
+```bash
+cd python
+python3 run_game.py solutions/majority_recover.py --trials 20
+python3 -m unittest discover -s tests -v
+```
+
+## Primary Sources
+
+- **Decapsulation pipeline primer; Challenge.** National Institute of Standards and Technology (US), “Module-lattice-based key-encapsulation mechanism standard,” Federal Information Processing Standards Publication 203, 2024. [doi:10.6028/nist.fips.203](https://doi.org/10.6028/nist.fips.203)
+- **Generic masking leakage toy.** Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444. [doi:10.1145/3658644.3690339](https://doi.org/10.1145/3658644.3690339)
+- **Generic parity-decoder toy; Challenge.** Qian Guo, Denis Nabokov and Thomas Johansson, “Unlocking the True Potential of Decryption Failure Oracles: A Hybrid Adaptive-LDPC Attack on ML-KEM Using Imperfect Oracles,” 35th USENIX Security Symposium, 2026. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian)
+- **Additive-blinding toy.** Mounir Taha, Julien Cam, Max Duparc, Rémi Pelletier and Diomedes Villegas, “Combined blinding Side-Channel and Fault countermeasures for Lattice-Based schemes,” IACR Cryptology ePrint Archive, Report 2025/181, 2025. [Official source (no DOI)](https://eprint.iacr.org/2025/181)
+- **FNvR-style regression fixture.** Shivam Bhasin, Jan-Pieter D’Anvers, Daniel Heinz, Thomas Pöppelmann and Michiel Van Beirendonck, “Attacking and Defending Masked Polynomial Comparison for Lattice-Based Cryptography,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(3), 2021, pp. 334–359. [doi:10.46586/tches.v2021.i3.334-359](https://doi.org/10.46586/tches.v2021.i3.334-359)
 
 ---
 

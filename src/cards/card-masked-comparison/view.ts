@@ -5,6 +5,7 @@ import { renderPaperMapping } from '../../components/PaperMapping'
 import { renderProgressBar } from '../../components/ProgressBar'
 import { renderRealityPanel } from '../../components/RealityPanel'
 import { renderScholarBadge } from '../../components/ScholarBadge'
+import { readingNoteElement } from '../../reading'
 import { renderTakeaway } from '../../components/Takeaway'
 import { renderTraceBarChart } from '../../components/TraceBarChart'
 import { renderTraceViewer } from '../../components/TraceViewer'
@@ -503,6 +504,7 @@ export function renderMaskedComparisonCardView(): HTMLElement {
 
   card.append(
     head,
+    readingNoteElement('masked-comparison'),
     takeaway,
     setup,
     runStatus,

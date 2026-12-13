@@ -116,7 +116,7 @@ test('the decapsulation primer pins each card to the stage it attacks or defends
   expect(labels[1]).toContain('Decrypt');
   expect(labels[2]).toContain('Re-encrypt');
   expect(labels[3]).toContain('Compare');
-  expect(labels[4]).toContain('Accept K');
+  expect(labels[4]).toContain('Select real K');
 
   // Two attacks and one defense, each on the stage the README says it targets.
   await expect(page.locator('.decap-stage-attack')).toHaveCount(2);
@@ -127,6 +127,46 @@ test('the decapsulation primer pins each card to the stage it attacks or defends
   await expect(stages.nth(4)).toContainText('Card 2 — Parity toy / DF-oracle paper');
   await expect(stages.nth(2)).toContainText('Defended here');
   await expect(stages.nth(2)).toContainText('Card 3 — Additive-blinding toy');
+});
+
+test('Challenge majority recovery matches its independent prediction while a fixed vector loses', async ({
+  page,
+}) => {
+  test.setTimeout(300_000)
+  await page.goto('./#challenge')
+  await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 })
+  const disclosure = page.locator('#student-worked')
+  if ((await disclosure.getAttribute('open')) === null) await disclosure.locator('summary').click()
+  await page.locator('#student-load-worked').click()
+  await page.locator('#student-trials').fill('10')
+  await page.locator('#student-run').click()
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', {
+    timeout: 180_000,
+  })
+  expect(Number(await page.locator('#student-wins').textContent())).toBeGreaterThanOrEqual(9)
+
+  // Independent derivation: sum the probability of six through eleven flips,
+  // then require every one of the 32 threshold majorities to be correct.
+  const choose = (n: number, k: number): number => {
+    let result = 1
+    for (let i = 1; i <= k; i += 1) result = (result * (n - i + 1)) / i
+    return result
+  }
+  const majorityError = Array.from({ length: 6 }, (_, offset) => 6 + offset).reduce(
+    (sum, flips) => sum + choose(11, flips) * 0.05 ** flips * 0.95 ** (11 - flips),
+    0,
+  )
+  expect(majorityError).toBeCloseTo(0.000005801345058593751, 18)
+  expect((1 - majorityError) ** 32).toBeCloseTo(0.9998143736503373, 15)
+
+  await page
+    .locator('#student-code')
+    .fill('def recover(oracle) -> bytes:\n    return bytes([0, 0, 0, 0, 0, 0, 0, 0])\n')
+  await page.locator('#student-run').click()
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', {
+    timeout: 180_000,
+  })
+  await expect(page.locator('#student-wins')).toHaveText('0')
 });
 
 // ─── Card 1 — masked comparison leakage ──────────────────────────────────────
