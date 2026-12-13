@@ -27,6 +27,7 @@
     "preview": "vite preview",
     "test": "vitest run && node --test tests/publish-request.test.mjs",
     "test:python": "python3 -m unittest discover -s python/tests -v",
+    "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",
     "test:coverage": "vitest run --coverage && node --test tests/publish-request.test.mjs",
     "test:a11y": "playwright test",
     "lint": "eslint src",
