@@ -10,6 +10,9 @@
      boundary and WCAG 2.1 SC 1.4.11 requires 3:1. --border-color stays as-is for
      decorative rules (card outlines, dividers, charts, trace tiles). */
   --border-control: #7c8b70;
+  /* Cell lines of the exhibit strip: 3:1 or more against the page (its lightest wash
+     included), a strip cell and a hovered cell. */
+  --strip-line: #6d7b62;
   --text: #1f2a22;
   --text-muted: #5a655d;
   --accent: #2a9d8f;
@@ -36,6 +39,8 @@
   --surface-alt: #223130;
   --border-color: #36514c;
   --border-control: #57837b;
+  /* 4.2:1 on the page's lightest wash (#233b37), 5.6:1 on a cell, 4.8:1 on a hovered cell. */
+  --strip-line: #73a39a;
   --text: #ecf3ef;
   --text-muted: #acc0b5;
   --accent: #5cc9b8;

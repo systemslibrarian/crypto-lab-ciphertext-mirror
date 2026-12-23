@@ -4,6 +4,7 @@ async function enter(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./#challenge')
   await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 })
+  await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1')
 }
 
 async function runBatch(page: Page, trials = 10): Promise<number> {

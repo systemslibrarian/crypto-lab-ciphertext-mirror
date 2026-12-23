@@ -25,6 +25,7 @@ function renderFnvrValidation(): HTMLElement {
 
   const section = document.createElement('section')
   section.className = 'output-block fnvr-validation'
+  section.id = 'exhibit-fnvr'
   section.setAttribute('data-reading-exhibit', 'fnvr')
   section.innerHTML = `
     <h3 class="card-section-title">FNvR-style regression fixture (<a href="https://eprint.iacr.org/2021/104">Bhasin et al., 2021/104</a>)</h3>

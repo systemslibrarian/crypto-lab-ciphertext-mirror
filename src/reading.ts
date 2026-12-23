@@ -1,49 +1,54 @@
 import {
-  renderReadingSection,
   withReadingNotes,
   type ReadingData,
+  type ReadingPaper,
   type StudentExerciseCard,
 } from 'crypto-lab-hidden-bit/experiments'
+import readingList from './reading.json'
 
-/** Relevant sections were read from the catalog copies before these notes were
- * written. DOI metadata was verified with Crossref on 13 December 2026. */
+/** One record of src/reading.json, the page's Further reading list. That list is written into
+ * index.html and README.md by scripts/reading-sync.mjs (npm run reading:write). */
+export interface ReadingRecord {
+  readonly label: string
+  readonly citation: string
+  readonly doi: string | null
+  readonly catalogId: string | null
+  readonly checkedUtc: string
+  readonly officialSource?: string
+  readonly linkLabel?: string
+  readonly noDoiReason?: string
+  readonly note: string
+}
+
+export const READING_LIST: readonly ReadingRecord[] = readingList
+
+/** The paper cards, the replays and the Challenge card point at these sources from inside their own
+ * panels: the Further reading entry with this DOI (or official source), under the short name the
+ * card's link shows. */
+function paperFromList(key: string, short: string): ReadingPaper {
+  const record = READING_LIST.find((entry) => (entry.doi ?? entry.officialSource) === key)
+  if (!record) throw new Error(`An exhibit cites ${key}, which is not in src/reading.json.`)
+  return {
+    ...(record.doi ? { doi: record.doi } : { url: record.officialSource }),
+    cite: record.citation.replace(/\.$/, ''),
+    short,
+    library: record.catalogId ?? key,
+    checkedUtc: record.checkedUtc,
+  }
+}
+
+/** Exhibit id to the entries its panel cites, with the panel's own sentence. The same sentences make
+ * up those entries' notes in src/reading.json, each after its exhibit's label. */
 export const READING_DATA = {
   papers: {
-    fips203: {
-      doi: '10.6028/nist.fips.203',
-      cite: 'National Institute of Standards and Technology (US), “Module-lattice-based key-encapsulation mechanism standard,” Federal Information Processing Standards Publication 203, 2024',
-      short: 'NIST FIPS 203 (2024)',
-      library: 'CL11489',
-      checkedUtc: '2026-12-13',
-    },
-    maskedComparison: {
-      doi: '10.1145/3658644.3690339',
-      cite: 'Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444',
-      short: 'Hermelink et al. (2024)',
-      library: 'CL8717',
-      checkedUtc: '2026-12-13',
-    },
-    hybridOracle: {
-      url: 'https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian',
-      cite: 'Qian Guo, Denis Nabokov and Thomas Johansson, “Unlocking the True Potential of Decryption Failure Oracles: A Hybrid Adaptive-LDPC Attack on ML-KEM Using Imperfect Oracles,” 35th USENIX Security Symposium, 2026',
-      short: 'Guo, Nabokov and Johansson (2026)',
-      library: 'CL1207',
-      checkedUtc: '2026-12-13',
-    },
-    combinedBlinding: {
-      url: 'https://eprint.iacr.org/2025/181',
-      cite: 'Mounir Taha, Julien Cam, Max Duparc, Rémi Pelletier and Diomedes Villegas, “Combined blinding Side-Channel and Fault countermeasures for Lattice-Based schemes,” IACR Cryptology ePrint Archive, Report 2025/181, 2025',
-      short: 'Taha et al. (2025)',
-      library: 'CL2407',
-      checkedUtc: '2026-12-13',
-    },
-    polynomialComparison: {
-      doi: '10.46586/tches.v2021.i3.334-359',
-      cite: 'Shivam Bhasin, Jan-Pieter D’Anvers, Daniel Heinz, Thomas Pöppelmann and Michiel Van Beirendonck, “Attacking and Defending Masked Polynomial Comparison for Lattice-Based Cryptography,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(3), 2021, pp. 334–359',
-      short: 'Bhasin et al. (2021)',
-      library: 'EP2021-0104',
-      checkedUtc: '2026-12-13',
-    },
+    fips203: paperFromList('10.6028/nist.fips.203', 'NIST FIPS 203 (2024)'),
+    maskedComparison: paperFromList('10.1145/3658644.3690339', 'Hermelink et al. (2024)'),
+    hybridOracle: paperFromList(
+      'https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian',
+      'Guo, Nabokov and Johansson (2026)',
+    ),
+    combinedBlinding: paperFromList('https://eprint.iacr.org/2025/181', 'Taha et al. (2025)'),
+    polynomialComparison: paperFromList('10.46586/tches.v2021.i3.334-359', 'Bhasin et al. (2021)'),
   },
   exhibits: {
     decapsulation: [
@@ -124,8 +129,4 @@ export function readingNoteElement(id: string): HTMLElement {
     note.append(paragraph)
   }
   return note
-}
-
-export function readingSectionMarkup(): string {
-  return renderReadingSection(READING_DATA)
 }

@@ -75,14 +75,6 @@ npm run dev
 
 No environment variables are required.
 
-## Related Demos
-
-- [crypto-lab-kyber-vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/) — ML-KEM / FIPS 203 in normal operation, the primitive this demo probes.
-- [crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/) — the KyberSlash division-timing attack on ML-KEM, a concrete side channel.
-- [crypto-lab-lattice-fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/) — fault injection against ML-KEM/ML-DSA, a sibling lattice-attack demo.
-- [crypto-lab-hqc-timing](https://systemslibrarian.github.io/crypto-lab-hqc-timing/) — a timing oracle against the HQC code-based KEM, the same decapsulation-leakage theme.
-- [crypto-lab-syndrome-drain](https://systemslibrarian.github.io/crypto-lab-syndrome-drain/) — decoding-failure / DOOM attacks on code-based KEMs, another decoder-leakage demo.
-
 ## Reality & Limitations
 
 - The ML-KEM core is real and NIST-KAT-validated; the **side-channel, oracle, and fault
@@ -112,7 +104,7 @@ No environment variables are required.
   paths: a coin-flip oracle stalls at chance, and an injected fault leaves the unblinded
   branch TAMPERED while the blinded branch ABORTs.
 
-The Challenge adds 10 game unit checks and 2 reading unit checks to the existing core suite, and 18 dependency-free Python-kit checks (`npm run test:python`, also run by `npm test` and `npm run test:coverage`). Browser tests cover the shared panel identity and order, the worked solution, the control without repeated answers and a fixed vector, stale-result lifecycle, duplicate runs, runtime-load failure, student exceptions, wrong return types, timeouts, sharing, both legacy anchors, a program that survives opening and closing a paper replay, the Challenge link landing below the sticky top bar, Further reading, and desktop/narrow accessibility against the production build.
+The Challenge and the page around it add 10 game unit checks, 4 reading unit checks and 6 page-order and exhibit-strip checks to the existing core suite, and 18 dependency-free Python-kit checks (`npm run test:python`, also run by `npm test` and `npm run test:coverage`). Browser tests cover the shared panel identity and order, the worked solution, the control without repeated answers and a fixed vector, stale-result lifecycle, duplicate runs, runtime-load failure, student exceptions, wrong return types, timeouts, sharing, both legacy anchors, a program that survives opening and closing a paper replay, the Challenge link landing below the sticky top bar, Further reading, and desktop/narrow accessibility against the production build.
 
 ## Python Challenge kit
 
@@ -137,20 +129,38 @@ python3 run_game.py solutions/majority_recover.py --trials 20
 python3 -m unittest discover -s tests -v
 ```
 
-## Primary Sources
+## Publishing
 
-- **Decapsulation pipeline primer; Challenge.** National Institute of Standards and Technology (US), “Module-lattice-based key-encapsulation mechanism standard,” Federal Information Processing Standards Publication 203, 2024. [doi:10.6028/nist.fips.203](https://doi.org/10.6028/nist.fips.203)
-- **Generic masking leakage toy.** Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444. [doi:10.1145/3658644.3690339](https://doi.org/10.1145/3658644.3690339)
-- **Generic parity-decoder toy; Challenge.** Qian Guo, Denis Nabokov and Thomas Johansson, “Unlocking the True Potential of Decryption Failure Oracles: A Hybrid Adaptive-LDPC Attack on ML-KEM Using Imperfect Oracles,” 35th USENIX Security Symposium, 2026. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian)
-- **Additive-blinding toy.** Mounir Taha, Julien Cam, Max Duparc, Rémi Pelletier and Diomedes Villegas, “Combined blinding Side-Channel and Fault countermeasures for Lattice-Based schemes,” IACR Cryptology ePrint Archive, Report 2025/181, 2025. [Official source (no DOI)](https://eprint.iacr.org/2025/181)
-- **FNvR-style regression fixture.** Shivam Bhasin, Jan-Pieter D’Anvers, Daniel Heinz, Thomas Pöppelmann and Michiel Van Beirendonck, “Attacking and Defending Masked Polynomial Comparison for Lattice-Based Cryptography,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(3), 2021, pp. 334–359. [doi:10.46586/tches.v2021.i3.334-359](https://doi.org/10.46586/tches.v2021.i3.334-359)
+`npm run deploy` requests the existing `deploy-pages.yml` workflow for the current remote `main`. That workflow runs this lab's verification gates before publishing its Pages artifact. A successful request means the run was queued; check the workflow and public site separately to confirm publication. GitHub CLI authentication and workflow-dispatch access are required. Local `dist` files are not uploaded by this command.
+
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Decapsulation pipeline primer, Challenge.** National Institute of Standards and Technology (US), “Module-lattice-based key-encapsulation mechanism standard,” Federal Information Processing Standards Publication 203, 2024. [doi:10.6028/nist.fips.203](https://doi.org/10.6028/nist.fips.203). Decapsulation pipeline primer: Algorithms 18 and 21 define the re-encryption comparison, implicit-rejection selection and decapsulation input requirements shown by the primer. Challenge: In the standard, decapsulation returns either the real shared key or a pseudorandom fallback key and gives no failure signal, so correct ML-KEM does not answer the Challenge’s questions.
+- **Generic masking leakage toy.** Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444. [doi:10.1145/3658644.3690339](https://doi.org/10.1145/3658644.3690339). Generic masking leakage toy: The targeted masked comparison, trace models, recovery assumptions and countermeasure boundary are the paper context behind this generic leakage replay.
+- **Generic parity-decoder toy, Challenge.** Qian Guo, Denis Nabokov and Thomas Johansson, “Unlocking the True Potential of Decryption Failure Oracles: A Hybrid Adaptive-LDPC Attack on ML-KEM Using Imperfect Oracles,” 35th USENIX Security Symposium, 2026. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian). Generic parity-decoder toy: The balanced nonbinary predicates, adaptive linking and belief-propagation recovery explain what the generic parity toy deliberately leaves out. Challenge: The paper recovers ML-KEM keys from an imperfect decryption-failure oracle, for example one that answers correctly 95 percent of the time. The Challenge keeps only the noisy answers and asks much simpler questions about one coefficient at a time.
+- **Additive-blinding toy.** Mounir Taha, Julien Cam, Max Duparc, Rémi Pelletier and Diomedes Villegas, “Combined blinding Side-Channel and Fault countermeasures for Lattice-Based schemes,” IACR Cryptology ePrint Archive, Report 2025/181, 2025. [Official source (no DOI)](https://eprint.iacr.org/2025/181). Additive-blinding toy: The mixed-block NTT and CRT-RNR construction, measured overhead and remaining effective faults are the real countermeasure boundary.
+- **FNvR-style regression fixture.** Shivam Bhasin, Jan-Pieter D’Anvers, Daniel Heinz, Thomas Pöppelmann and Michiel Van Beirendonck, “Attacking and Defending Masked Polynomial Comparison for Lattice-Based Cryptography,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(3), 2021, pp. 334–359. [doi:10.46586/tches.v2021.i3.334-359](https://doi.org/10.46586/tches.v2021.i3.334-359). FNvR-style regression fixture: The atomic correction and fixed-versus-random validation method motivate the separate regression fixture without turning it into security proof.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Kyber Vault](https://systemslibrarian.github.io/crypto-lab-kyber-vault/)
+- [KyberSlash](https://systemslibrarian.github.io/crypto-lab-kyberslash/)
+- [Lattice Fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/)
+- [HQC Timing](https://systemslibrarian.github.io/crypto-lab-hqc-timing/)
+- [Syndrome Drain](https://systemslibrarian.github.io/crypto-lab-syndrome-drain/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 
 _Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite._
 
 _"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31_
-
-## Publishing
-
-`npm run deploy` requests the existing `deploy-pages.yml` workflow for the current remote `main`. That workflow runs this lab's verification gates before publishing its Pages artifact. A successful request means the run was queued; check the workflow and public site separately to confirm publication. GitHub CLI authentication and workflow-dispatch access are required. Local `dist` files are not uploaded by this command.

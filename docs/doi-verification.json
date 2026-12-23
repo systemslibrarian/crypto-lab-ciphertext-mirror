@@ -1,0 +1,51 @@
+{
+  "checkedUtc": "2026-12-13",
+  "scope": "One record for every DOI in src/reading.json, written from facts already in this repository: the citations, catalog ids and check date that src/reading.ts held, with its note that the DOI metadata was verified with Crossref on 13 December 2026. No new metadata lookup was made when this file was written. The two entries without a DOI (USENIX Security 2026, catalog CL1207, and IACR ePrint 2025/181, catalog CL2407) link to their official pages. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.6028/nist.fips.203",
+      "title": "Module-lattice-based key-encapsulation mechanism standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2024,
+      "venue": "Federal Information Processing Standards Publication 203",
+      "catalogId": "CL11489",
+      "citation": "National Institute of Standards and Technology (US), “Module-lattice-based key-encapsulation mechanism standard,” Federal Information Processing Standards Publication 203, 2024.",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1145/3658644.3690339",
+      "title": "The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform",
+      "authors": [
+        "Julius Hermelink",
+        "Kai-Chun Ning",
+        "Richard Petri",
+        "Emanuele Strieder"
+      ],
+      "year": 2024,
+      "venue": "Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "2430-2444",
+      "catalogId": "CL8717",
+      "citation": "Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444.",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.46586/tches.v2021.i3.334-359",
+      "title": "Attacking and Defending Masked Polynomial Comparison for Lattice-Based Cryptography",
+      "authors": [
+        "Shivam Bhasin",
+        "Jan-Pieter D’Anvers",
+        "Daniel Heinz",
+        "Thomas Pöppelmann",
+        "Michiel Van Beirendonck"
+      ],
+      "year": 2021,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(3)",
+      "pages": "334-359",
+      "catalogId": "EP2021-0104",
+      "citation": "Shivam Bhasin, Jan-Pieter D’Anvers, Daniel Heinz, Thomas Pöppelmann and Michiel Van Beirendonck, “Attacking and Defending Masked Polynomial Comparison for Lattice-Based Cryptography,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(3), 2021, pp. 334–359.",
+      "checkedUtc": "2026-12-13"
+    }
+  ]
+}

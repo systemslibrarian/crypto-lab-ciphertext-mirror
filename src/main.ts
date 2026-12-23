@@ -1,11 +1,11 @@
 import { renderCardGrid } from './components/CardGrid'
 import { renderConceptPrimer } from './components/ConceptPrimer'
 import { renderDecapPrimer } from './components/DecapPrimer'
+import { FIXTURE_ID, markCurrentExhibit, renderExhibitStrip, STRIP_EXHIBITS } from './components/ExhibitStrip'
 import { renderHero } from './components/Hero'
 import { renderMaskedComparisonCard } from './cards/card-masked-comparison'
 import { renderImperfectDfOracleCard } from './cards/card-imperfect-df-oracle'
 import { renderRnrBlindingCard } from './cards/card-rnr-blinding'
-import { readingSectionMarkup } from './reading'
 import './styles/cards.css'
 import './styles/header.css'
 import './styles/layout.css'
@@ -62,12 +62,7 @@ const main = document.createElement('main')
 main.id = 'app'
 main.tabIndex = -1
 
-const reading = document.createElement('section')
-reading.id = 'lecture-reading'
-reading.className = 'lecture-reading'
-reading.innerHTML = readingSectionMarkup()
-
-page.append(skipLink, main, reading)
+page.append(skipLink, main)
 root.append(page)
 
 // The Challenge section is built once and kept through every render(), so
@@ -75,6 +70,11 @@ root.append(page)
 // student's program or results.
 let challengeSection: HTMLElement | undefined
 let activeChallengeMount: (() => Promise<void>) | undefined
+
+// The card the page was last drawn for (undefined before the first render), and the exhibit the
+// visitor last chose, by a strip link or by opening a replay.
+let renderedCard: CardSlug | null | undefined
+let chosenExhibit: string | null = null
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -97,12 +97,46 @@ function setCard(card: CardSlug | null, scrollToReplay = false): void {
     url.searchParams.delete('card')
   }
   window.history.pushState({}, '', url)
+  if (card) chosenExhibit = `exhibit-${card}`
   render(scrollToReplay)
+}
+
+function updateStrip(): void {
+  const replayOf = renderedCard ? `exhibit-${renderedCard}` : null
+  markCurrentExhibit(chosenExhibit ?? replayOf, replayOf)
+}
+
+/** The regression fixture sits inside the third paper's replay: open that replay, then go to it. */
+function openFixture(): void {
+  const url = new URL(window.location.href)
+  url.searchParams.set('card', 'rnr-blinding')
+  url.hash = FIXTURE_ID
+  window.history.pushState({}, '', url)
+  chosenExhibit = FIXTURE_ID
+  if (renderedCard !== 'rnr-blinding') render()
+  const fixture = document.getElementById(FIXTURE_ID)
+  fixture?.scrollIntoView({ block: 'start' })
+  // The strip was drawn anew with the replay, so keyboard focus moves on to the fixture.
+  const heading = fixture?.querySelector<HTMLElement>('h3')
+  if (heading) {
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  }
+  updateStrip()
 }
 
 function routeLearningHash(): void {
   if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
     history.replaceState(null, '', `${location.pathname}${location.search}#challenge`)
+  }
+  if (location.hash === '#lecture-reading') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#further-reading`)
+    document.getElementById('further-reading')?.scrollIntoView({ block: 'start' })
+  }
+  const target = location.hash.slice(1)
+  if (STRIP_EXHIBITS.some((exhibit) => exhibit.id === target)) {
+    chosenExhibit = target
+    updateStrip()
   }
   if (location.hash === '#challenge' || location.hash.startsWith('#share=')) {
     void activeChallengeMount?.().then(() => {
@@ -158,6 +192,7 @@ function render(scrollToReplay = false): void {
     if (node !== challengeSection) node.remove()
   }
   const selectedCard = currentCard()
+  renderedCard = selectedCard
 
   place(renderHero())
 
@@ -168,7 +203,7 @@ function render(scrollToReplay = false): void {
   calloutLink.textContent = '🎯 Challenge — write your own attack in Python and measure it →'
   calloutLink.addEventListener('click', () => void activeChallengeMount?.())
   callout.append(calloutLink)
-  place(callout)
+  place(callout, renderExhibitStrip(openFixture))
 
   const landing = document.createElement('section')
   landing.className = 'landing-shell'
@@ -249,12 +284,32 @@ function render(scrollToReplay = false): void {
   }
 
   ensureChallenge()
+  updateStrip()
   document.documentElement.setAttribute('data-app-ready', 'true')
 }
 
 window.addEventListener('popstate', () => {
-  render(false)
+  // A strip link also fires popstate; only a change of replay needs the page drawn again.
+  if (currentCard() !== renderedCard) render(false)
 })
 window.addEventListener('hashchange', routeLearningHash)
 render()
 routeLearningHash()
+
+// The exhibits are drawn after the page loads, so a shared link to one could not land on it by itself.
+if (location.hash.startsWith('#exhibit-')) {
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' })
+}
+
+let stripFrame = 0
+window.addEventListener(
+  'scroll',
+  () => {
+    if (stripFrame) return
+    stripFrame = window.requestAnimationFrame(() => {
+      stripFrame = 0
+      updateStrip()
+    })
+  },
+  { passive: true },
+)

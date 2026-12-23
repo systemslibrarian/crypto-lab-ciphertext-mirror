@@ -1,15 +1,14 @@
-.page {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-main {
+/* One content column for the lab (<main>, drawn into #root) and the end of the page after it:
+   Further reading, Related demos and the verse share the exhibits' left and right edges. */
+.page-column {
   max-width: 1120px;
   margin: 0 auto;
-  width: 100%;
-  padding: 1.2rem 1rem 2rem;
-  flex: 1;
+  padding: 0 1rem;
+}
+
+/* No bottom padding: Further reading brings its own 2.5rem top margin. */
+main {
+  padding: 1.2rem 0 0;
 }
 
 .challenge-callout {
@@ -35,16 +34,91 @@ main {
   text-underline-offset: 0.2rem;
 }
 
-.challenge-shell,
-.lecture-reading {
-  width: min(100% - 2rem, 1088px);
-  margin: 2rem auto 0;
-  border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
+/* The exhibit strip: a numbered jump menu. Each cell draws its own top and left line and the list
+   draws the right and bottom edge, so every cell keeps a 3:1 edge (--strip-line, theme.css). */
+.exhibit-strip {
+  margin: 1.25rem 0;
+}
+.exhibit-strip > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol > li {
+  display: flex;
+}
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.65rem 0.7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
   background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.exhibit-strip-num {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+.exhibit-strip-item:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.exhibit-strip-item:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+.exhibit-strip-item[aria-current='true'] {
+  border-bottom-color: var(--accent-text);
+}
+.exhibit-strip-item[aria-current='true'] .exhibit-strip-num {
+  color: var(--accent-text);
+}
+@media (max-width: 760px) {
+  .exhibit-strip > ol {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A strip link lands its exhibit just under the sticky top bar. */
+[id^='exhibit-'] {
+  scroll-margin-top: 5rem;
 }
 
 .challenge-shell {
+  margin: 2rem 0 0;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: var(--surface);
   padding: clamp(1rem, 3vw, 1.5rem);
   /* Challenge links scroll here; keep the heading below the sticky top bar. */
   scroll-margin-top: 6rem;
@@ -69,37 +143,6 @@ main {
   --ok-ink: #c9f8df;
 }
 
-.lecture-reading {
-  padding: clamp(1rem, 3vw, 1.5rem);
-  color: var(--text);
-}
-
-.lecture-reading h2 {
-  margin-top: 0;
-}
-
-.reading-list {
-  display: grid;
-  gap: 1rem;
-  padding-left: 1.25rem;
-}
-
-.reading-list li {
-  padding-left: 0.3rem;
-  line-height: 1.6;
-}
-
-.reading-refs {
-  display: block;
-  color: var(--accent-text);
-  font-weight: 700;
-}
-
-.reading-why {
-  margin: 0.35rem 0 0;
-  color: var(--text-muted);
-}
-
 .reading-card-note {
   margin: 0.75rem 0;
   padding: 0.75rem;
@@ -118,13 +161,81 @@ main {
   margin-top: 0.5rem;
 }
 
+/* The end of the page: Further reading, Related demos, the verse. */
+#further-reading,
+.related-demos,
 .scripture-footer {
-  text-align: center;
-  padding: 2rem 1rem;
-  font-size: 0.85rem;
+  box-sizing: border-box;
+}
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface);
+  /* An old #lecture-reading link lands here, below the sticky top bar. */
+  scroll-margin-top: 5rem;
+}
+#further-reading h2,
+.related-demos h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+#further-reading > p {
+  margin: 0 0 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+#further-reading ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+#further-reading li {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.related-demos {
+  margin: 0 0 1.5rem;
+}
+.related-demos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related-demos a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible {
+  border-color: var(--accent-text);
+  text-decoration: underline;
+}
+.scripture-footer {
+  margin: 0;
+  padding: 1.25rem 0 2.5rem;
   border-top: 1px solid var(--border-color);
   color: var(--text-muted);
-  margin-top: 2rem;
+  text-align: center;
+}
+.scripture-footer p {
+  margin: 0.35rem 0;
+  line-height: 1.55;
+}
+@media (max-width: 480px) {
+  #further-reading {
+    padding: 1rem 0.9rem 0.85rem;
+  }
 }
 
 /* Theme mapping for this demo: --text-dim -> --text-muted, --border -> --border-color. */

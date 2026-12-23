@@ -262,17 +262,42 @@
         else dedupeBanner()
       })()
     </script>
-    <div id="root"></div>
-    <footer class="scripture-footer">
-      <p class="related-demos">
-        Related demos: <a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">kyber-vault</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-kyberslash/">kyberslash</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-lattice-fault/">lattice-fault</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing/">hqc-timing</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-syndrome-drain/">syndrome-drain</a>
-      </p>
-      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
-    </footer>
+    <!-- One content column: the lab (<main>, drawn into #root), then Further reading, Related demos and the verse. -->
+    <div class="page-column">
+      <div id="root"></div>
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Decapsulation pipeline primer, Challenge.</strong> National Institute of Standards and Technology (US), “Module-lattice-based key-encapsulation mechanism standard,” Federal Information Processing Standards Publication 203, 2024. <a href="https://doi.org/10.6028/nist.fips.203" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.fips.203</a>. Decapsulation pipeline primer: Algorithms 18 and 21 define the re-encryption comparison, implicit-rejection selection and decapsulation input requirements shown by the primer. Challenge: In the standard, decapsulation returns either the real shared key or a pseudorandom fallback key and gives no failure signal, so correct ML-KEM does not answer the Challenge’s questions.</li>
+      <li><strong>Generic masking leakage toy.</strong> Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444. <a href="https://doi.org/10.1145/3658644.3690339" target="_blank" rel="noopener noreferrer">doi:10.1145/3658644.3690339</a>. Generic masking leakage toy: The targeted masked comparison, trace models, recovery assumptions and countermeasure boundary are the paper context behind this generic leakage replay.</li>
+      <li><strong>Generic parity-decoder toy, Challenge.</strong> Qian Guo, Denis Nabokov and Thomas Johansson, “Unlocking the True Potential of Decryption Failure Oracles: A Hybrid Adaptive-LDPC Attack on ML-KEM Using Imperfect Oracles,” 35th USENIX Security Symposium, 2026. <a href="https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Generic parity-decoder toy: The balanced nonbinary predicates, adaptive linking and belief-propagation recovery explain what the generic parity toy deliberately leaves out. Challenge: The paper recovers ML-KEM keys from an imperfect decryption-failure oracle, for example one that answers correctly 95 percent of the time. The Challenge keeps only the noisy answers and asks much simpler questions about one coefficient at a time.</li>
+      <li><strong>Additive-blinding toy.</strong> Mounir Taha, Julien Cam, Max Duparc, Rémi Pelletier and Diomedes Villegas, “Combined blinding Side-Channel and Fault countermeasures for Lattice-Based schemes,” IACR Cryptology ePrint Archive, Report 2025/181, 2025. <a href="https://eprint.iacr.org/2025/181" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Additive-blinding toy: The mixed-block NTT and CRT-RNR construction, measured overhead and remaining effective faults are the real countermeasure boundary.</li>
+      <li><strong>FNvR-style regression fixture.</strong> Shivam Bhasin, Jan-Pieter D’Anvers, Daniel Heinz, Thomas Pöppelmann and Michiel Van Beirendonck, “Attacking and Defending Masked Polynomial Comparison for Lattice-Based Cryptography,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(3), 2021, pp. 334–359. <a href="https://doi.org/10.46586/tches.v2021.i3.334-359" target="_blank" rel="noopener noreferrer">doi:10.46586/tches.v2021.i3.334-359</a>. FNvR-style regression fixture: The atomic correction and fixed-versus-random validation method motivate the separate regression fixture without turning it into security proof.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyber-vault/">Kyber Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyberslash/">KyberSlash</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lattice-fault/">Lattice Fault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing/">HQC Timing</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-syndrome-drain/">Syndrome Drain</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

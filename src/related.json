@@ -1,0 +1,7 @@
+[
+  { "id": "kyber-vault", "title": "Kyber Vault" },
+  { "id": "kyberslash", "title": "KyberSlash" },
+  { "id": "lattice-fault", "title": "Lattice Fault" },
+  { "id": "hqc-timing", "title": "HQC Timing" },
+  { "id": "syndrome-drain", "title": "Syndrome Drain" }
+]
