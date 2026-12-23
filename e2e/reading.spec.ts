@@ -2,12 +2,24 @@ import { expect, test } from '@playwright/test'
 
 const LINKS = [
   ['doi:10.6028/nist.fips.203', 'https://doi.org/10.6028/nist.fips.203'],
+  [
+    'doi:10.46586/tches.v2020.i3.307-335',
+    'https://doi.org/10.46586/tches.v2020.i3.307-335',
+  ],
   ['doi:10.1145/3658644.3690339', 'https://doi.org/10.1145/3658644.3690339'],
   [
     'Official source (no DOI)',
     'https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian',
   ],
+  [
+    'doi:10.46586/tches.v2023.i1.89-112',
+    'https://doi.org/10.46586/tches.v2023.i1.89-112',
+  ],
   ['Official source (no DOI)', 'https://eprint.iacr.org/2025/181'],
+  [
+    'doi:10.46586/tches.v2021.i2.37-60',
+    'https://doi.org/10.46586/tches.v2021.i2.37-60',
+  ],
   [
     'doi:10.46586/tches.v2021.i3.334-359',
     'https://doi.org/10.46586/tches.v2021.i3.334-359',
@@ -29,7 +41,7 @@ for (const [label, target] of [
       await expect(links.nth(index)).toHaveText(text)
       await expect(links.nth(index)).toHaveAttribute('href', href)
     }
-    await expect(section.locator('li')).toHaveCount(5)
+    await expect(section.locator('li')).toHaveCount(8)
     await expect(page.locator('#lecture-reading, .lecture-reading')).toHaveCount(0)
   })
 }

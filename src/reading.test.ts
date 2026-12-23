@@ -4,7 +4,15 @@ import page from '../index.html?raw'
 import readme from '../README.md?raw'
 import { READING_DATA, READING_LIST, withReading } from './reading'
 
-const DOI_ORDER = ['10.6028/nist.fips.203', '10.1145/3658644.3690339', '10.46586/tches.v2021.i3.334-359']
+const DOI_ORDER = [
+  '10.6028/nist.fips.203',
+  '10.46586/tches.v2020.i3.307-335',
+  '10.1145/3658644.3690339',
+  '10.46586/tches.v2023.i1.89-112',
+  '10.46586/tches.v2021.i2.37-60',
+  '10.46586/tches.v2021.i3.334-359',
+]
+const PANEL_DOI_ORDER = ['10.6028/nist.fips.203', '10.1145/3658644.3690339', '10.46586/tches.v2021.i3.334-359']
 const OFFICIAL_SOURCES = [
   'https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian',
   'https://eprint.iacr.org/2025/181',
@@ -23,7 +31,7 @@ describe('Further reading data', () => {
     expect(READING_LIST.flatMap((record) => (record.doi ? [record.doi] : []))).toEqual(DOI_ORDER)
     expect(READING_LIST.flatMap((record) => record.officialSource ?? [])).toEqual(OFFICIAL_SOURCES)
     expect(Object.values(READING_DATA.papers).flatMap((paper) => ('doi' in paper ? [paper.doi] : []))).toEqual(
-      DOI_ORDER,
+      PANEL_DOI_ORDER,
     )
     expect(READING_DATA.papers.hybridOracle.url).toBe(
       'https://www.usenix.org/conference/usenixsecurity26/presentation/guo-qian',

@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-13",
-  "scope": "One record for every DOI in src/reading.json, written from facts already in this repository: the citations, catalog ids and check date that src/reading.ts held, with its note that the DOI metadata was verified with Crossref on 13 December 2026. No new metadata lookup was made when this file was written. The two entries without a DOI (USENIX Security 2026, catalog CL1207, and IACR ePrint 2025/181, catalog CL2407) link to their official pages. No change to cryptographic code, attack exercises or research claims.",
+  "scope": "One record for every DOI in src/reading.json, written from facts already in this repository: the citations, catalog ids and check date that src/reading.ts held, with its note that the DOI metadata was verified with Crossref on 13 December 2026. No new metadata lookup was made when this file was written. The two entries without a DOI (USENIX Security 2026, catalog CL1207, and IACR ePrint 2025/181, catalog CL2407) link to their official pages. No change to cryptographic code, attack exercises or research claims. The records for 10.46586/tches.v2020.i3.307-335, 10.46586/tches.v2023.i1.89-112 and 10.46586/tches.v2021.i2.37-60 were added on 23 December 2026; their title, authors, year and pages were checked against OpenAlex (metadataSource) and the Master Catalog.",
   "records": [
     {
       "doi": "10.6028/nist.fips.203",
@@ -13,6 +13,23 @@
       "catalogId": "CL11489",
       "citation": "National Institute of Standards and Technology (US), “Module-lattice-based key-encapsulation mechanism standard,” Federal Information Processing Standards Publication 203, 2024.",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.46586/tches.v2020.i3.307-335",
+      "title": "Generic Side-channel attacks on CCA-secure lattice-based PKE and KEMs",
+      "authors": [
+        "Prasanna Ravi",
+        "Sujoy Sinha Roy",
+        "Anupam Chattopadhyay",
+        "Shivam Bhasin"
+      ],
+      "year": 2020,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems, 2020(3)",
+      "pages": "307-335",
+      "catalogId": "CL1777",
+      "citation": "Prasanna Ravi, Sujoy Sinha Roy, Anupam Chattopadhyay and Shivam Bhasin, “Generic Side-channel attacks on CCA-secure lattice-based PKE and KEMs,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2020(3), 2020, pp. 307–335.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2020.i3.307-335"
     },
     {
       "doi": "10.1145/3658644.3690339",
@@ -29,6 +46,39 @@
       "catalogId": "CL8717",
       "citation": "Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444.",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.46586/tches.v2023.i1.89-112",
+      "title": "Find the Bad Apples: An efficient method for perfect key recovery under imperfect SCA oracles – A case study of Kyber",
+      "authors": [
+        "Muyan Shen",
+        "Chi Cheng",
+        "Xiaohan Zhang",
+        "Qian Guo",
+        "Tao Jiang"
+      ],
+      "year": 2022,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(1)",
+      "pages": "89-112",
+      "catalogId": "CL1984",
+      "citation": "Muyan Shen, Chi Cheng, Xiaohan Zhang, Qian Guo and Tao Jiang, “Find the Bad Apples: An efficient method for perfect key recovery under imperfect SCA oracles – A case study of Kyber,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(1), 2022, pp. 89–112.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2023.i1.89-112"
+    },
+    {
+      "doi": "10.46586/tches.v2021.i2.37-60",
+      "title": "Fault Attacks on CCA-secure Lattice KEMs",
+      "authors": [
+        "Peter Pessl",
+        "Lukas Prokop"
+      ],
+      "year": 2021,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(2)",
+      "pages": "37-60",
+      "catalogId": "CL1793",
+      "citation": "Peter Pessl and Lukas Prokop, “Fault Attacks on CCA-secure Lattice KEMs,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(2), 2021, pp. 37–60.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2021.i2.37-60"
     },
     {
       "doi": "10.46586/tches.v2021.i3.334-359",

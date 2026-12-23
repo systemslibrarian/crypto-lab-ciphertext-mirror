@@ -8,6 +8,14 @@
     "note": "Decapsulation pipeline primer: Algorithms 18 and 21 define the re-encryption comparison, implicit-rejection selection and decapsulation input requirements shown by the primer. Challenge: In the standard, decapsulation returns either the real shared key or a pseudorandom fallback key and gives no failure signal, so correct ML-KEM does not answer the Challenge’s questions."
   },
   {
+    "label": "Plaintext-checking oracle from side-channel leakage",
+    "citation": "Prasanna Ravi, Sujoy Sinha Roy, Anupam Chattopadhyay and Shivam Bhasin, “Generic Side-channel attacks on CCA-secure lattice-based PKE and KEMs,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2020(3), 2020, pp. 307–335.",
+    "doi": "10.46586/tches.v2020.i3.307-335",
+    "catalogId": "CL1777",
+    "checkedUtc": "2026-12-23",
+    "note": "Turns EM leakage from the error-correcting-code and Fujisaki-Okamoto steps of decapsulation into a plaintext-checking oracle, which gives binary information about the decrypted message for chosen ciphertexts, and recovers complete keys of six lattice-based PKE and KEM schemes on an ARM Cortex-M4: the attack class behind the lab’s warning that a decapsulation revealing whether re-encryption matched can be queried to recover the secret key."
+  },
+  {
     "label": "Generic masking leakage toy",
     "citation": "Julius Hermelink, Kai-Chun Ning, Richard Petri and Emanuele Strieder, “The Insecurity of Masked Comparisons: SCAs on ML-KEM’s FO-Transform,” Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security, 2024, pp. 2430–2444.",
     "doi": "10.1145/3658644.3690339",
@@ -27,6 +35,14 @@
     "note": "Generic parity-decoder toy: The balanced nonbinary predicates, adaptive linking and belief-propagation recovery explain what the generic parity toy deliberately leaves out. Challenge: The paper recovers ML-KEM keys from an imperfect decryption-failure oracle, for example one that answers correctly 95 percent of the time. The Challenge keeps only the noisy answers and asks much simpler questions about one coefficient at a time."
   },
   {
+    "label": "Key recovery from an imperfect side-channel oracle",
+    "citation": "Muyan Shen, Chi Cheng, Xiaohan Zhang, Qian Guo and Tao Jiang, “Find the Bad Apples: An efficient method for perfect key recovery under imperfect SCA oracles – A case study of Kyber,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(1), 2022, pp. 89–112.",
+    "doi": "10.46586/tches.v2023.i1.89-112",
+    "catalogId": "CL1984",
+    "checkedUtc": "2026-12-23",
+    "note": "When the plaintext-checking oracle is imperfect, detection codes find the wrongly recovered key entries and a few extra traces correct them; in the authors’ EM experiments on Kyber512 this needed only 41 percent of the traces of a majority-voting attack, the strategy of the Challenge’s worked solution."
+  },
+  {
     "label": "Additive-blinding toy",
     "citation": "Mounir Taha, Julien Cam, Max Duparc, Rémi Pelletier and Diomedes Villegas, “Combined blinding Side-Channel and Fault countermeasures for Lattice-Based schemes,” IACR Cryptology ePrint Archive, Report 2025/181, 2025.",
     "doi": null,
@@ -36,6 +52,14 @@
     "catalogId": "CL2407",
     "checkedUtc": "2026-12-13",
     "note": "Additive-blinding toy: The mixed-block NTT and CRT-RNR construction, measured overhead and remaining effective faults are the real countermeasure boundary."
+  },
+  {
+    "label": "Fault attack on FO-protected lattice KEMs",
+    "citation": "Peter Pessl and Lukas Prokop, “Fault Attacks on CCA-secure Lattice KEMs,” IACR Transactions on Cryptographic Hardware and Embedded Systems, 2021(2), 2021, pp. 37–60.",
+    "doi": "10.46586/tches.v2021.i2.37-60",
+    "catalogId": "CL1793",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that the FO re-encryption check does not stop a single instruction-skipping fault in the decoding step of decapsulation: seeing only whether the fault changed the result recovers the key (about 6,500 faulty decapsulations for Kyber512 in simulation) and bypasses many forms of double execution, a contrast to the additive-blinding toy, whose duplicate-byte check catches one selected bit flip."
   },
   {
     "label": "FNvR-style regression fixture",
