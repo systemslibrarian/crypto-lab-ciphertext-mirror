@@ -144,13 +144,16 @@ class KitTests(unittest.TestCase):
         # (one answer per question) wins 20.2% of games; the starter wins 1 in 390,625.
         self.assertNotEqual(CONTROL, SOLUTION)
         with run_game.Runner(SOLUTION) as runner:
+            # The fixed seeds 1000 to 1099 make this part repeatable: at least 99 of 100 games.
+            seeded = sum(runner.play(create_game(seed))[0] for seed in range(1000, 1100))
             solved = sum(runner.play(create_game())[0] for _ in range(40))
         with run_game.Runner(CONTROL) as runner:
             controlled = sum(runner.play(create_game())[0] for _ in range(60))
         with run_game.Runner(STARTER) as runner:
             started = sum(runner.play(create_game())[0] for _ in range(5))
+        self.assertGreaterEqual(seeded, 99)
         self.assertGreaterEqual(solved, 39)  # fails with probability 3e-5
-        self.assertLessEqual(controlled, 30)  # fails with probability 3e-6
+        self.assertLessEqual(controlled, 30)  # fails with probability 7e-8
         self.assertEqual(started, 0)
 
     def test_the_oracle_offers_compare_and_nothing_else(self):

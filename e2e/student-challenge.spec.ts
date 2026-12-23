@@ -203,7 +203,7 @@ test.describe('Python Challenge', () => {
     expect(control).toContain('sum(votes) >= 1')
     await page.locator('#student-code').fill(control)
     // Theory: the control wins a game with probability 0.2025, so it wins 9 or 10 of
-    // 10 games with probability 4.2e-6. The worked solution wins 10 of 10 with 0.998.
+    // 10 games with probability 4.7e-6. The worked solution wins 10 of 10 with 0.998.
     expect(await runBatch(page)).toBeLessThanOrEqual(8)
   })
 
