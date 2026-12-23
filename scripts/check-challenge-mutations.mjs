@@ -46,6 +46,9 @@ const owners = {
   'short random seed accepted': 'requires an exact eight-byte random seed from the platform',
   'seed byte placement corrupted': 'independently reproduces the shared noisy-comparison fixture',
   'hidden secret leaked in result record': 'independently reproduces the shared noisy-comparison fixture',
+  'Python return type message dropped': 'explains a wrong return type in Python words and accepts a list of byte values',
+  'Python type name wrong': 'explains a wrong return type in Python words and accepts a list of byte values',
+  'default random source fixed': 'draws every game seed from crypto.getRandomValues',
 }
 
 const mutations = [
@@ -147,6 +150,17 @@ const mutations = [
     'hidden secret leaked in result record',
     'exact_match: won,\n          dimension: CHALLENGE_DIMENSION,',
     'exact_match: won,\n          hidden_secret: secret.slice(),\n          dimension: CHALLENGE_DIMENSION,',
+  ],
+  [
+    'Python return type message dropped',
+    'if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) {',
+    'if (raw === Symbol.iterator) {',
+  ],
+  ['Python type name wrong', "if (typeof value === 'boolean') return 'a bool'", "if (typeof value === 'boolean') return 'a number'"],
+  [
+    'default random source fixed',
+    'randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),',
+    'randomBytes: (length) => new Uint8Array(length),',
   ],
 ]
 

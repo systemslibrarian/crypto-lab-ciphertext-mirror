@@ -79,11 +79,11 @@ export const READING_DATA = {
     challenge: [
       {
         paper: 'hybridOracle',
-        why: 'The paper’s noisy-oracle recovery motivates repeated observations, while the Challenge uses only a disclosed synthetic per-coefficient predicate.',
+        why: 'The paper recovers ML-KEM keys from an imperfect decryption-failure oracle, for example one that answers correctly 95 percent of the time. The Challenge keeps only the noisy answers and asks much simpler questions about one coefficient at a time.',
       },
       {
         paper: 'fips203',
-        why: 'The standard’s real-or-fallback shared-secret selection keeps the toy comparison oracle separate from correct ML-KEM behavior.',
+        why: 'In the standard, decapsulation returns either the real shared key or a pseudorandom fallback key and gives no failure signal, so correct ML-KEM does not answer the Challenge’s questions.',
       },
     ],
   },

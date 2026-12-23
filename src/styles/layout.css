@@ -46,6 +46,8 @@ main {
 
 .challenge-shell {
   padding: clamp(1rem, 3vw, 1.5rem);
+  /* Challenge links scroll here; keep the heading below the sticky top bar. */
+  scroll-margin-top: 6rem;
 }
 
 .student-workspace.challenge-shell {

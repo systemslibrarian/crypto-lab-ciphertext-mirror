@@ -70,10 +70,11 @@ reading.innerHTML = readingSectionMarkup()
 page.append(skipLink, main, reading)
 root.append(page)
 
+// The Challenge section is built once and kept through every render(), so
+// opening or closing a paper replay (or Back/Forward) never throws away a
+// student's program or results.
+let challengeSection: HTMLElement | undefined
 let activeChallengeMount: (() => Promise<void>) | undefined
-let challengeObserver: IntersectionObserver | undefined
-let challengeWorkspace: { dispose(): void } | undefined
-let renderGeneration = 0
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -112,8 +113,8 @@ function routeLearningHash(): void {
   }
 }
 
-function appendChallenge(callout: HTMLAnchorElement): void {
-  const generation = renderGeneration
+function ensureChallenge(): HTMLElement {
+  if (challengeSection) return challengeSection
   const challenge = document.createElement('section')
   challenge.id = 'challenge'
   challenge.className = 'challenge-shell'
@@ -121,52 +122,53 @@ function appendChallenge(callout: HTMLAnchorElement): void {
   challenge.innerHTML =
     '<h2>Challenge</h2><p>The shared Python workspace loads when this section approaches the viewport.</p>'
   main.append(challenge)
+  challengeSection = challenge
 
   let mounting: Promise<void> | undefined
   const mount = (): Promise<void> => {
     if (mounting) return mounting
     mounting = import('./student-challenge').then(({ mountCiphertextMirrorChallenge }) => {
-      if (generation !== renderGeneration || challenge !== document.querySelector('#challenge')) return
       challenge.replaceChildren()
-      challengeWorkspace = mountCiphertextMirrorChallenge(challenge)
+      mountCiphertextMirrorChallenge(challenge)
     })
     return mounting
   }
   activeChallengeMount = mount
-  callout.addEventListener('click', () => void mount())
 
-  challengeObserver = new IntersectionObserver(
+  const observer = new IntersectionObserver(
     (entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
-        challengeObserver?.disconnect()
+        observer.disconnect()
         void mount()
       }
     },
     { rootMargin: '300px 0px' },
   )
-  challengeObserver.observe(challenge)
-  routeLearningHash()
+  observer.observe(challenge)
+  return challenge
+}
+
+/** Put page content before the Challenge, which always stays last in main. */
+function place(...nodes: Node[]): void {
+  for (const node of nodes) main.insertBefore(node, challengeSection ?? null)
 }
 
 function render(scrollToReplay = false): void {
-  renderGeneration += 1
-  challengeObserver?.disconnect()
-  challengeObserver = undefined
-  challengeWorkspace?.dispose()
-  challengeWorkspace = undefined
-  activeChallengeMount = undefined
-  main.innerHTML = ''
+  for (const node of Array.from(main.childNodes)) {
+    if (node !== challengeSection) node.remove()
+  }
   const selectedCard = currentCard()
 
-  main.append(renderHero())
+  place(renderHero())
 
   const callout = document.createElement('aside')
   callout.className = 'challenge-callout'
   const calloutLink = document.createElement('a')
   calloutLink.href = '#challenge'
   calloutLink.textContent = '🎯 Challenge — write your own attack in Python and measure it →'
+  calloutLink.addEventListener('click', () => void activeChallengeMount?.())
   callout.append(calloutLink)
-  main.append(callout)
+  place(callout)
 
   const landing = document.createElement('section')
   landing.className = 'landing-shell'
@@ -189,7 +191,7 @@ function render(scrollToReplay = false): void {
       setCard(slug, true)
     }, selectedCard),
   )
-  main.append(landing)
+  place(landing)
 
   if (selectedCard) {
     const replayContext = replayContextByCard[selectedCard]
@@ -231,7 +233,7 @@ function render(scrollToReplay = false): void {
       replaySection.append(renderRnrBlindingCard())
     }
 
-    main.append(replaySection)
+    place(replaySection)
     if (scrollToReplay) {
       replaySection.scrollIntoView({
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
@@ -246,7 +248,7 @@ function render(scrollToReplay = false): void {
     }
   }
 
-  appendChallenge(calloutLink)
+  ensureChallenge()
   document.documentElement.setAttribute('data-app-ready', 'true')
 }
 
@@ -255,3 +257,4 @@ window.addEventListener('popstate', () => {
 })
 window.addEventListener('hashchange', routeLearningHash)
 render()
+routeLearningHash()

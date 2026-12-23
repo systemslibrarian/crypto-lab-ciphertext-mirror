@@ -1,149 +1,167 @@
 {
-  "recordedAt": "2026-12-13T08:56:41.443Z",
+  "recordedAt": "2026-12-23T13:42:59.388Z",
   "baselinePassed": true,
-  "baselineArtifactSha256": "c3cf97f57d997bdf276ea51820241e3b0e6a9fe9b09b7957e4ca4503dd6a4ce9",
-  "sourceSha256": "4a59ba0daceb7b10df80872b7cc3f4619f0df68cf7098af4a7e97788cb6a3000",
+  "baselineArtifactSha256": "82300072a7bcb4fd2db83036771b27a310697de0b9a36944b60a94de92985a22",
+  "sourceSha256": "d9a583412bbccb398ee56af6eacf30ee975ac1cd04330c9d11998abd91cfad7b",
   "mutations": [
     {
       "name": "exact recovery inverted",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "eb1d0739ca6ccd1a26d417f1a4ea3d35a4b39f53ea6bf7f19da6a88ee4a26306",
+      "mutantArtifactSha256": "a6616ed8726af03494c1684cf38d47dfd82b8872086e646ce5f8c109379cda22",
       "killed": true
     },
     {
       "name": "every allowed vector accepted",
       "owner": "rejects a wrong allowed vector rather than accepting query consistency",
-      "mutantArtifactSha256": "52ba61635e3793a2b76267c414a7dc85b14f67cbd722069637aaf6969b8f43d1",
+      "mutantArtifactSha256": "25016d1e4e99bfefee28df7c90766f5a4f9e7bc92280ab4ebbf2f70d83a37b40",
       "killed": true
     },
     {
       "name": "nine-byte recovery accepted",
       "owner": "fails closed on malformed, wrong-width and out-of-range recovery values",
-      "mutantArtifactSha256": "9c0f4406e5d0dcba25360288f02c59c9c392ef708f8a162011752be12c674a46",
+      "mutantArtifactSha256": "d9cebbff5b706c9d1b21c34c684c20ba6d367aa6f428540c958e63931b85c310",
       "killed": true
     },
     {
       "name": "signed recovery decoding shifted",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "7554c1196efbd6589d0cd054526fb516d9c474884820aab1de089d4d95d7349c",
+      "mutantArtifactSha256": "7324c745e0acacd40454571390c048fd670d5ada9134b2d27421615f468c9361",
       "killed": true
     },
     {
       "name": "coefficient range guard disabled",
       "owner": "fails closed on malformed, wrong-width and out-of-range recovery values",
-      "mutantArtifactSha256": "dac3c09c0b4686ae70762e164bc6482934a1e109d5b7b59be917fac95902f869",
+      "mutantArtifactSha256": "a0c11a2358f6ac23da741b3788261e32fae78e6bc404dcf8ccc5eaf811f8dcca",
       "killed": true
     },
     {
       "name": "dimension changed",
       "owner": "pins the disclosed distribution, noise model and query budget",
-      "mutantArtifactSha256": "8e8ef0c1feb3a802f088e5f2b9a05bd45dd5df215cf5311a8acd99425d9310a8",
+      "mutantArtifactSha256": "c0083c0fa67a758cc8ddc7bc8000b9e29c7c1a9b424dd63993435e99556f36c6",
       "killed": true
     },
     {
       "name": "coefficient bound changed",
       "owner": "pins the disclosed distribution, noise model and query budget",
-      "mutantArtifactSha256": "f554167d8103ee08205e0d44cf30023d2c5096a1add03d31162396150e35a913",
+      "mutantArtifactSha256": "7c8522e4c80d0637da3663ace9789ee4a86f2dc253b2086ceedd48299f0f566b",
       "killed": true
     },
     {
       "name": "noise rate changed",
       "owner": "pins the disclosed distribution, noise model and query budget",
-      "mutantArtifactSha256": "395b9bbaa75d1cc1f6e188dd56927c27ba965fffadc570aecf029a31961ce8b0",
+      "mutantArtifactSha256": "44ba2b7ae6ea8de859a247f40f0956e9ef80e2f39030f865d23e3d0c26db9762",
       "killed": true
     },
     {
       "name": "majority repetition count changed",
       "owner": "pins the disclosed distribution, noise model and query budget",
-      "mutantArtifactSha256": "ac3ff91f6b8945cd9f0072a84206b64daa7e12e9399d9968dd478d5c57955099",
+      "mutantArtifactSha256": "74e5aec4f05d08436985b5d604ee55532f7ed6d5d2fa09514192642622fa13e3",
       "killed": true
     },
     {
       "name": "allowed threshold set changed",
       "owner": "pins the disclosed distribution, noise model and query budget",
-      "mutantArtifactSha256": "280463ee26605ce01eb1938a4e87797bc4609bab808fb23840805f533018a48b",
+      "mutantArtifactSha256": "5ef906a7173fb803f75ee512b9d9b46f5776802397954742a1db1ba6d59ca094",
       "killed": true
     },
     {
       "name": "query budget changed",
       "owner": "pins the disclosed distribution, noise model and query budget",
-      "mutantArtifactSha256": "a4b0ee3190bfa7f3a4627cf8fb94dec9ef857147abe94278539444e2bf0ea35e",
+      "mutantArtifactSha256": "b2f43aeab7d38b3d3fde764a7de8eefb79536283d268436abc490ac51340068d",
       "killed": true
     },
     {
       "name": "secret distribution narrowed",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "7e6213230bb1a6d89ea951a215ef55859137df7c66e85e0149146fa4e188c67c",
+      "mutantArtifactSha256": "69892b759065e1bd8961916bac6438a21a3e217bd5331648484729e58580bb86",
       "killed": true
     },
     {
       "name": "comparison boundary shifted",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "861c6fb2c37647bf0d5cf557cf9977a40bd51f899e1dbce5af2a9d459b8ff6b7",
+      "mutantArtifactSha256": "c39f5fa7bb31c65e8a42837c00f78f8f26b3cc5ba44d1a4903ef78178435e51f",
       "killed": true
     },
     {
       "name": "comparison predicate inverted",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "9e69bc6f45d5d2f0faac772e01d70d9f7767d2fd4e7236ab1ada504f119a3595",
+      "mutantArtifactSha256": "eb88bbd09e4e911106f3955e60f0090088f4cfd31a076c56237d605c443accde",
       "killed": true
     },
     {
       "name": "answer availability reduced",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "beeff846976ba772ee20f69f6bec77ace9ba0a7c038cbdb6314eaa25e40e333e",
+      "mutantArtifactSha256": "cc3572bf3c7d531b259182c58105405efb70e6647fc005b0fe64d3ced503b4b0",
       "killed": true
     },
     {
       "name": "answer noise removed",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "05c47f53050c8aa1c0a709daf4c73a42bb0c1140d8960eb5860884fb98798994",
+      "mutantArtifactSha256": "652d57d7c8fd20ae504783a27e5bf3a57b4d115509b61b9f186b68ee12783536",
       "killed": true
     },
     {
       "name": "query shape ignored",
       "owner": "fails closed on invalid and excess comparison calls",
-      "mutantArtifactSha256": "eb1105ef2477ec9adc0b9e7b9698216f252a8f0f3ecbdf2e422876409a876360",
+      "mutantArtifactSha256": "dda78ebe6865b2efa595ba815b04e7196051ef0b666caaf32093b41f3b702d46",
       "killed": true
     },
     {
       "name": "index validation ignored",
       "owner": "fails closed on invalid and excess comparison calls",
-      "mutantArtifactSha256": "9aa6aefdd708f2061ff3380804beaa5de2b14cfcf9faa6330c37bdedaffd5dd5",
+      "mutantArtifactSha256": "4044f7a2ec2f5c088a6cb6ba9c91ad7e0ddd1dbfdf23648edbb60fbfe5c3c58d",
       "killed": true
     },
     {
       "name": "threshold validation ignored",
       "owner": "fails closed on invalid and excess comparison calls",
-      "mutantArtifactSha256": "c8b752d30eeb818f74e85e8b2cb4fd839e09613b81ac627d86d84e3c43684d6f",
+      "mutantArtifactSha256": "f2d7e89bf16a5cd1d42eab485eb915c0fc1fcff0fa4eca288563cc39ee0197e3",
       "killed": true
     },
     {
       "name": "excess query permitted",
       "owner": "fails closed on invalid and excess comparison calls",
-      "mutantArtifactSha256": "3cdf811b378a82f76955bac5837289e2a70031d34806371e0e2a908364ff4aa3",
+      "mutantArtifactSha256": "3a1783a47c269ebdccdd37f50628768dc39771c2118161479ce29c890ac40916",
       "killed": true
     },
     {
       "name": "short random seed accepted",
       "owner": "requires an exact eight-byte random seed from the platform",
-      "mutantArtifactSha256": "b486edb24f472c2275cc742d00097f3c89cf4b5b036060652a85bc6791353cac",
+      "mutantArtifactSha256": "4f41732909bf6199fee5effbe1f1560177939e6f61d40c262e3cd4ede5218476",
       "killed": true
     },
     {
       "name": "seed byte placement corrupted",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "4da8958be316a8df32eb1924b77b6a6610c16a36085aca7bf3c1ad2393a29469",
+      "mutantArtifactSha256": "ad1cf61a3296d1cc24bfc00e7ca8c1394777ec908c0677ace0fb8b15aa489fd9",
       "killed": true
     },
     {
       "name": "hidden secret leaked in result record",
       "owner": "independently reproduces the shared noisy-comparison fixture",
-      "mutantArtifactSha256": "9587cd0d8e485f6a83b6afc47a4d8afccbd31ffed8c1d1b31b8c3dd49d5653ac",
+      "mutantArtifactSha256": "b88472997d480c166f9d33dd7781e94d37492420c7d2d366a600d3736997b058",
+      "killed": true
+    },
+    {
+      "name": "Python return type message dropped",
+      "owner": "explains a wrong return type in Python words and accepts a list of byte values",
+      "mutantArtifactSha256": "81a3ed0c1e959216942c1fa9529e9815aad4cbc765efbbb014c2fb0a9296c1a1",
+      "killed": true
+    },
+    {
+      "name": "Python type name wrong",
+      "owner": "explains a wrong return type in Python words and accepts a list of byte values",
+      "mutantArtifactSha256": "2af2c16fab403739f93e49ea8a1774a97ccdc078ac1967dac792942602a3f209",
+      "killed": true
+    },
+    {
+      "name": "default random source fixed",
+      "owner": "draws every game seed from crypto.getRandomValues",
+      "mutantArtifactSha256": "b3ad19ab2cfca417677f75d1abcfb546301b6f7bb2349ac396486ec18488c914",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "c3cf97f57d997bdf276ea51820241e3b0e6a9fe9b09b7957e4ca4503dd6a4ce9",
+  "restoredArtifactSha256": "82300072a7bcb4fd2db83036771b27a310697de0b9a36944b60a94de92985a22",
   "allKilled": true
 }

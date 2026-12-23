@@ -62,6 +62,15 @@ function decodeCandidate(raw: Uint8Array): number[] {
   return candidate
 }
 
+/** Names a wrong return value with the Python word a student knows. */
+function pythonKind(value: unknown): string {
+  if (typeof value === 'string') return 'a str'
+  if (typeof value === 'boolean') return 'a bool'
+  if (typeof value === 'number') return 'a number'
+  if (value !== null && typeof value === 'object') return 'a dict'
+  return 'something else'
+}
+
 /** Synthetic per-coefficient noisy comparison game built on the lab's existing
  * binary-channel primitive. It deliberately does not emulate an ML-KEM device. */
 export function createRecoverChallenge(platform: RecoverPlatform = webPlatform): StudentGame<Uint8Array> {
@@ -81,6 +90,11 @@ export function createRecoverChallenge(platform: RecoverPlatform = webPlatform):
       },
     },
     parseResult(raw) {
+      if (!(raw instanceof Uint8Array) && !Array.isArray(raw)) {
+        throw new TypeError(
+          `recover(oracle) must return bytes, such as bytes([0, 1, 2, 254, 255, 0, 0, 0]), but it returned ${pythonKind(raw)}.`,
+        )
+      }
       return readBytes(raw, 'recover(oracle)', { exact: CHALLENGE_DIMENSION })
     },
     judge(raw) {

@@ -53,7 +53,7 @@ Replay workflow highlights:
 - Decoder behavior that depends on secret data (e.g., correction patterns) can give an attacker information; belief-propagation / LDPC-style decoders are sensitive to such leakage.
 - Treating simulated, seeded results as physical-device evidence: the experiments model mechanisms, not measured trace budgets or real break costs.
 - Reusing or mishandling randomness/NTT state outside a hardened implementation can break the security assumptions the FIPS 203 design relies on.
-- Repeating a noisy observation helps only when the answers are informative and the assumed error model is justified. Majority-vote gains in the Challenge require independent flips; correlated physical traces need a different analysis, as the selected oracle paper makes explicit.
+- Repeating a noisy observation helps only when the answers are informative and the assumed error model is justified. Majority-vote gains in the Challenge require independent flips; correlated physical traces need a different analysis.
 
 **Research extension:** [Das, ePrint 2026/2239](https://eprint.iacr.org/2026/2239.pdf) (preprint, September 27, 2026) extends the earlier tail-comparison case: full key recovery is reported for ML-KEM-512/768/1024 with a single unverified ciphertext **v coordinate**, against deliberately faulty comparison simulations built on kyber-py. The identifiability theorem depends on a stated regularity assumption; recovery costs are empirical and key-dependent. An unchecked u coordinate is not covered by that single-v result. This lab does not reproduce the recovery or show a break of correctly implemented ML-KEM.
 
@@ -112,13 +112,24 @@ No environment variables are required.
   paths: a coin-flip oracle stalls at chance, and an injected fault leaves the unblinded
   branch TAMPERED while the blinded branch ABORTs.
 
-The rollout adds 7 Challenge/reading unit checks and 5 dependency-free Python-kit checks to the existing core suite. Browser tests cover the shared panel identity and order, known-good and negative controls, stale-result lifecycle, duplicate runs, runtime-load failure, student exceptions, wrong return types, timeouts, sharing, both legacy anchors, Further reading, and desktop/narrow accessibility against the production build.
+The Challenge adds 10 game unit checks and 2 reading unit checks to the existing core suite, and 18 dependency-free Python-kit checks (`npm run test:python`, also run by `npm test` and `npm run test:coverage`). Browser tests cover the shared panel identity and order, the worked solution, the control without repeated answers and a fixed vector, stale-result lifecycle, duplicate runs, runtime-load failure, student exceptions, wrong return types, timeouts, sharing, both legacy anchors, a program that survives opening and closing a paper replay, the Challenge link landing below the sticky top bar, Further reading, and desktop/narrow accessibility against the production build.
 
 ## Python Challenge kit
 
+The program receives an oracle with one method, `compare((index, threshold))`. It
+answers "is `secret[index] >= threshold`?" for one of eight secret coefficients
+(each -2 to 2) and flips each answer independently with probability 5 percent.
+A game allows 352 calls and 4 seconds. The program returns eight bytes, one per
+coefficient (`c & 0xFF`), and wins only if all eight are exactly right.
+Predicted results: the worked solution (11 answers per question, majority vote)
+wins about 99.98 percent of games; the same program with one answer per question
+wins about 20 percent; a random guess wins 1 game in 390,625.
+
 The panel downloads `ciphertext-mirror-python-kit.zip`, containing `oracle.py`,
-`run_game.py`, `starters/`, `solutions/`, fixtures, tests, and the shared helper
-functions. Run it with the Python standard library:
+`run_game.py`, `starters/`, `solutions/`, fixtures, tests, and the helper
+functions the page also uses. `run_game.py` runs the program in a separate Python
+process, so it reaches the game only through `compare`. Run it with the Python
+standard library (3.10 or newer):
 
 ```bash
 cd python

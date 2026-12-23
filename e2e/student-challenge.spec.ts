@@ -104,7 +104,10 @@ test.describe('Python Challenge', () => {
   }) => {
     await enter(page)
     for (const [source, message] of [
-      ['def recover(oracle) -> bytes:\n    return "not bytes"\n', 'must be a byte array'],
+      [
+        'def recover(oracle) -> bytes:\n    return "not bytes"\n',
+        'recover(oracle) must return bytes, such as bytes([0, 1, 2, 254, 255, 0, 0, 0]), but it returned a str.',
+      ],
       [
         'def recover(oracle) -> bytes:\n    for _ in range(353):\n        oracle.compare((0, -1))\n    return bytes([0] * 8)\n',
         'Over budget',
@@ -155,6 +158,68 @@ test.describe('Python Challenge', () => {
     )
     await page.unroute('**/pyodide/**')
     await runBatch(page)
+  })
+
+  test('opening and closing a paper replay keeps the student program and the panel in place', async ({
+    page,
+  }) => {
+    await enter(page)
+    const program = 'def recover(oracle) -> bytes:\n    # my own work\n    return bytes(8)\n'
+    await page.locator('#student-code').fill(program)
+    await page.locator('#challenge').evaluate((node) => {
+      node.setAttribute('data-kept-mark', 'yes')
+    })
+    const kept = page.locator('#challenge[data-kept-mark="yes"]')
+
+    await page.locator('main button', { hasText: 'Open replay' }).first().click()
+    await expect(page.locator('#replay-lab')).toBeVisible()
+    await expect(page.locator('#student-code')).toHaveValue(program)
+    await expect(kept).toHaveCount(1)
+    await expect(page.locator('main > section').last()).toHaveId('challenge')
+    // Opening a replay scrolls to the replay, not back to the Challenge.
+    await expect(page.locator('#replay-lab h2').first()).toBeInViewport()
+
+    await page.locator('#replay-lab button', { hasText: 'Close replay' }).click()
+    await expect(page.locator('#replay-lab')).toHaveCount(0)
+    await expect(page.locator('#student-code')).toHaveValue(program)
+    await page.goBack()
+    await expect(page.locator('#replay-lab')).toBeVisible()
+    await expect(page.locator('#student-code')).toHaveValue(program)
+    await expect(kept).toHaveCount(1)
+  })
+
+  test('the worked solution without its repeated answers loses most games', async ({ page }) => {
+    await enter(page)
+    const disclosure = page.locator('#student-worked')
+    if ((await disclosure.getAttribute('open')) === null) await disclosure.locator('summary').click()
+    await page.locator('#student-load-worked').click()
+    const solution = await page.locator('#student-code').inputValue()
+    // The control asks each (index, threshold) question once and trusts the answer.
+    const control = solution
+      .replace('for _ in range(11)', 'for _ in range(1)')
+      .replace('sum(votes) >= 6', 'sum(votes) >= 1')
+    expect(control).not.toBe(solution)
+    expect(control).toContain('for _ in range(1)]')
+    expect(control).toContain('sum(votes) >= 1')
+    await page.locator('#student-code').fill(control)
+    // Theory: the control wins a game with probability 0.2025, so it wins 9 or 10 of
+    // 10 games with probability 4.2e-6. The worked solution wins 10 of 10 with 0.998.
+    expect(await runBatch(page)).toBeLessThanOrEqual(8)
+  })
+
+  test('the Challenge link lands with the heading below the sticky top bar', async ({ page }) => {
+    await page.goto('.')
+    await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true')
+    await page.locator('.challenge-callout a').click()
+    await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 })
+    await expect
+      .poll(async () => {
+        const bar = await page.locator('.cl-topbar').boundingBox()
+        const heading = await page.locator('#challenge h2').first().boundingBox()
+        return bar && heading ? heading.y - (bar.y + bar.height) : -1
+      })
+      .toBeGreaterThanOrEqual(0)
+    await expect(page.locator('#challenge h2').first()).toBeInViewport()
   })
 
   test('Share my solution stores code only in the fragment and never auto-runs it', async ({
